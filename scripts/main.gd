@@ -15,7 +15,8 @@ const LIMIT := 24
 @onready var next_button: Button = %NextButton
 @onready var page_label: Label = %PageLabel
 @onready var status_label: Label = %StatusLabel
-@onready var grid: GridContainer = %Grid
+@onready var tiles: HFlowContainer = %Tiles
+@onready var scroll: ScrollContainer = %Scroll
 @onready var http: HTTPRequest = %HTTPRequest
 @onready var image_http: HTTPRequest = %ImageHTTPRequest
 @onready var preview_dialog: AcceptDialog = %PreviewDialog
@@ -62,6 +63,7 @@ func _ready() -> void:
 	prev_button.pressed.connect(_prev_page)
 	next_button.pressed.connect(_next_page)
 	site_option.item_selected.connect(_on_site_changed)
+	tiles.resized.connect(_on_window_resize)
 	http.request_completed.connect(_on_search_completed)
 	image_http.request_completed.connect(_on_image_completed)
 	preview_dialog.close_requested.connect(func(): preview_texture.texture = null)
@@ -149,14 +151,14 @@ func _on_search_completed(result: int, response_code: int, _headers: PackedStrin
 func _clear_grid() -> void:
 	preview_queue.clear()
 	fetching_preview = false
-	for child in grid.get_children():
+	for child in tiles.get_children():
 		child.queue_free()
 
 
 func _populate_grid(posts: Array) -> void:
 	for post in posts:
 		var built: Dictionary = _make_cell(post)
-		grid.add_child(built["cell"])
+		tiles.add_child(built["cell"])
 		preview_queue.append({"url": post["preview"], "rect": built["thumb"]})
 	_pump_preview_queue()
 
@@ -232,18 +234,18 @@ func _on_image_completed(result: int, response_code: int, _headers: PackedString
 	var kind := str(image_http.get_meta("kind", "thumb"))
 	if kind == "full":
 		if result == HTTPRequest.RESULT_SUCCESS and response_code == 200:
-			var tex := _image_to_texture(body)
-			if tex:
-				preview_texture.texture = tex
+			var texture := _image_to_texture(body)
+			if texture:
+				preview_texture.texture = texture
 		fetching_preview = false
 		_pump_preview_queue()
 		return
 
 	var target = image_http.get_meta("target", null)
 	if result == HTTPRequest.RESULT_SUCCESS and response_code == 200 and target is TextureRect and is_instance_valid(target):
-		var tex := _image_to_texture(body)
-		if tex:
-			target.texture = tex
+		var texture := _image_to_texture(body)
+		if texture:
+			target.texture = texture
 	fetching_preview = false
 	_pump_preview_queue()
 
@@ -308,6 +310,13 @@ func _set_busy(busy: bool) -> void:
 func _init_directory(path: String = "") -> void:
 	if not DirAccess.dir_exists_absolute(path):
 		DirAccess.make_dir_absolute(path)
+
+
+func _on_window_resize() -> void:
+	if not tiles.get_children().is_empty():
+		for thumbnail in tiles.get_children():
+			thumbnail.custom_minimum_size = Vector2(
+			(scroll.size.x / 6) - 10, (scroll.size.y / 6) - 10)
 
 
 ## Formats the string outputs for the Godot console and Logs' RichTextLabel.

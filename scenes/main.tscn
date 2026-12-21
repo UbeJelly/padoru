@@ -102,16 +102,17 @@ layout_mode = 2
 text = "Ready"
 
 [node name="Scroll" type="ScrollContainer" parent="Root/Sections/Tabs/🔍 Browse/Sections" unique_id=371081007]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Grid" type="GridContainer" parent="Root/Sections/Tabs/🔍 Browse/Sections/Scroll" unique_id=670396661]
+[node name="Tiles" type="HFlowContainer" parent="Root/Sections/Tabs/🔍 Browse/Sections/Scroll" unique_id=1037470016]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
-columns = 6
+alignment = 1
 
 [node name="📃 Logs" type="MarginContainer" parent="Root/Sections/Tabs" unique_id=1747534150]
 visible = false
@@ -151,7 +152,7 @@ theme_override_constants/line_separation = 3
 theme_override_font_sizes/normal_font_size = 18
 theme_override_styles/normal = ExtResource("3_kln2b")
 bbcode_enabled = true
-text = "v0.2.1"
+text = "v0.3.0"
 fit_content = true
 scroll_active = false
 autowrap_mode = 0
