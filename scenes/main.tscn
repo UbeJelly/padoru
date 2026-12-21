@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://ci2ebybqysksy"]
 
-[ext_resource type="Theme" uid="uid://bkc76s4gpp0nu" path="res://Resources/Main.tres" id="1_idj7w"]
+[ext_resource type="Theme" uid="uid://bkc76s4gpp0nu" path="res://Resources/Themes/Main.tres" id="1_idj7w"]
 [ext_resource type="Script" uid="uid://pi0x21lwc35c" path="res://Scripts/Main.gd" id="1_r150o"]
-[ext_resource type="StyleBox" uid="uid://vefvaa0hsem2" path="res://Resources/EmptyBG.tres" id="3_kln2b"]
+[ext_resource type="StyleBox" uid="uid://vefvaa0hsem2" path="res://Resources/Themes/EmptyBG.tres" id="3_kln2b"]
 
 [node name="Main" type="Control" unique_id=1365218342]
 layout_mode = 3
@@ -38,26 +38,6 @@ theme_override_constants/margin_bottom = 10
 [node name="Sections" type="VBoxContainer" parent="Root" unique_id=1060978547]
 layout_mode = 2
 theme_override_constants/separation = 10
-
-[node name="Title" type="HBoxContainer" parent="Root/Sections" unique_id=1503141498]
-layout_mode = 2
-
-[node name="Title" type="Label" parent="Root/Sections/Title" unique_id=418679857]
-layout_mode = 2
-theme_override_font_sizes/font_size = 26
-text = "padoru Booru Browser"
-
-[node name="Version" type="RichTextLabel" parent="Root/Sections/Title" unique_id=1271404046]
-layout_mode = 2
-size_flags_vertical = 8
-theme_override_constants/line_separation = 3
-theme_override_font_sizes/normal_font_size = 18
-theme_override_styles/normal = ExtResource("3_kln2b")
-bbcode_enabled = true
-text = "v0.1.0"
-fit_content = true
-scroll_active = false
-autowrap_mode = 0
 
 [node name="Tabs" type="TabContainer" parent="Root/Sections" unique_id=174277762]
 layout_mode = 2
@@ -150,6 +130,32 @@ selection_enabled = true
 [node name="StatusBar" type="HBoxContainer" parent="Root/Sections" unique_id=1852850878]
 layout_mode = 2
 
+[node name="Title" type="HBoxContainer" parent="." unique_id=1503141498]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -353.0
+offset_bottom = 36.0
+grow_horizontal = 0
+
+[node name="Title" type="Label" parent="Title" unique_id=418679857]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "padoru Booru Browser"
+
+[node name="Version" type="RichTextLabel" parent="Title" unique_id=1271404046]
+layout_mode = 2
+size_flags_vertical = 8
+theme_override_constants/line_separation = 3
+theme_override_font_sizes/normal_font_size = 18
+theme_override_styles/normal = ExtResource("3_kln2b")
+bbcode_enabled = true
+text = "v0.2.1"
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+
 [node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=169154124]
 unique_name_in_owner = true
 timeout = 25.0
@@ -183,7 +189,9 @@ size_flags_vertical = 3
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PreviewMeta" type="Label" parent="PreviewDialog/PreviewBox" unique_id=1490615391]
+[node name="PreviewMeta" type="RichTextLabel" parent="PreviewDialog/PreviewBox" unique_id=1569180843]
 unique_name_in_owner = true
 layout_mode = 2
-autowrap_mode = 3
+theme_override_styles/normal = ExtResource("3_kln2b")
+bbcode_enabled = true
+fit_content = true

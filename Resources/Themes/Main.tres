@@ -665,7 +665,6 @@ corner_radius_top_right = 2
 
 [resource]
 AcceptDialog/colors/title_color = Color(1, 1, 1, 1)
-AcceptDialog/colors/title_outline_modulate = Color(0, 0, 0, 1)
 AcceptDialog/constants/close_h_offset = 32
 AcceptDialog/styles/embedded_border = SubResource("StyleBoxFlat_hdqf4")
 AcceptDialog/styles/panel = SubResource("StyleBoxFlat_n8h5g")

@@ -7,14 +7,10 @@ enum Site { SAFEBOORU, GELBOORU, DANBOORU, RULE34 }
 
 static func site_name(site: Site) -> String:
 	match site:
-		Site.SAFEBOORU:
-			return "Safebooru"
-		Site.GELBOORU:
-			return "Gelbooru"
-		Site.DANBOORU:
-			return "Danbooru"
-		Site.RULE34:
-			return "Rule34"
+		Site.SAFEBOORU:	return "Safebooru"
+		Site.GELBOORU:	return "Gelbooru"
+		Site.DANBOORU:	return "Danbooru"
+		Site.RULE34:	return "Rule34"
 	return "Unknown"
 
 

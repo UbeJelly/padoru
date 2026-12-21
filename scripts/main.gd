@@ -1,6 +1,10 @@
 extends Control
 
 
+@export var cache_path := OS.get_user_data_dir() + "/cache"
+@export var files_path := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS) + "/padoru"
+@export var push_log_output = true
+
 const LIMIT := 24
 
 @onready var site_option: OptionButton = %SiteOption
@@ -16,7 +20,8 @@ const LIMIT := 24
 @onready var image_http: HTTPRequest = %ImageHTTPRequest
 @onready var preview_dialog: AcceptDialog = %PreviewDialog
 @onready var preview_texture: TextureRect = %PreviewTexture
-@onready var preview_meta: Label = %PreviewMeta
+@onready var preview_meta: RichTextLabel = %PreviewMeta
+@onready var logs_text: RichTextLabel = %LogsText
 
 var page := 0
 var last_posts: Array = []
@@ -25,8 +30,18 @@ var preview_queue: Array = []
 var fetching_preview := false
 var current_full_url := ""
 
+@onready var empty_bg: StyleBoxEmpty = preload("res://Resources/Themes/EmptyBG.tres")
+@onready var bounce_fx: RichTextEffect = Bounce.new()
+@onready var roll_fx: RichTextEffect = Roll.new()
+
 
 func _ready() -> void:
+	_init_directory(files_path)
+	_init_directory(cache_path)
+
+	logs_text.install_effect(bounce_fx)
+	logs_text.install_effect(roll_fx)
+
 	site_option.clear()
 	site_option.add_item("Safebooru (SFW)", BooruClient.Site.SAFEBOORU)
 	site_option.add_item("Gelbooru", BooruClient.Site.GELBOORU)
@@ -76,12 +91,20 @@ func _search(reset_page: bool) -> void:
 		page = 0
 	_clear_grid()
 	_set_busy(true)
+
 	status_label.text = "Searching..."
 	var url := BooruClient.build_url(_current_site(), tags_edit.text, page, LIMIT, _current_rating())
-	var err := http.request(url, PackedStringArray(["User-Agent: BooruGodot/1.0"]))
-	if err != OK:
+	if push_log_output == true:
+		format_output_prints(
+			"{icon}Requesting {url}{dots}",
+			{ "icon": "", "url": url, "dots": "[wave]...[/wave]" },
+			{ "icon": " [roll][b][i] )[/i][/b][/roll]  ", "url": url, "dots": "[bounce]...[/bounce]" })
+
+	var error := http.request(url, PackedStringArray(["User-Agent: BooruGodot/1.0"]))
+	if error != OK:
 		_set_busy(false)
-		status_label.text = "Failed to start request (%s)." % err
+		status_label.text = "Failed to start request (%s). %s" % [
+			error, find_key(get_native_enum_dict("@GlobalScope", "Error"), error)]
 
 
 func _prev_page() -> void:
@@ -97,9 +120,23 @@ func _next_page() -> void:
 
 func _on_search_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	_set_busy(false)
+
+	if push_log_output == true:
+		format_output_prints(
+			"[color={color}][b]✓ _search() run successfully.[/b][/color]\n",
+			{ "color": "green" }, { "color": "forest_green" })
+
 	if result != HTTPRequest.RESULT_SUCCESS or response_code != 200:
-		status_label.text = "Request failed (%s / HTTP %s)." % [result, response_code]
+		status_label.text = "Request failed (%s / HTTP %s)." % [
+			find_key(get_native_enum_dict("HTTPRequest", "Result"), result), find_key(get_native_enum_dict("HTTPClient", "ResponseCode"), response_code)]
+
+		if push_log_output == true:
+			format_output_prints(
+				"[color={color}][b]❌ _search() failed. Result: %s, Response code: %s[/b][/color]\n" % [
+				find_key(get_native_enum_dict("HTTPRequest", "Result"), result), find_key(get_native_enum_dict("HTTPClient", "ResponseCode"), response_code)],
+				{ "color": "red" }, { "color": "crimson" })
 		return
+
 	last_posts = BooruClient.parse_posts(_current_site(), body)
 	page_label.text = "Page %d" % (page + 1)
 	if last_posts.is_empty():
@@ -131,6 +168,16 @@ func _make_cell(post: Dictionary) -> Dictionary:
 	v.name = "Box"
 	panel.add_child(v)
 
+	#print(JSON.stringify(post, "\t"))
+	#for i in preview_queue:
+	#	print(i)
+
+	## TODO: get name from post and save Resource as cached file with the same name
+	## Convert the label into a RichTextLabel node and add metadata to the tags
+	## i.e. colors, meta url, etc.
+
+	## TODO: Add a tooltip hint for its tags
+
 	var thumb := TextureRect.new()
 	thumb.name = "Thumb"
 	thumb.custom_minimum_size = Vector2(170, 170)
@@ -143,11 +190,21 @@ func _make_cell(post: Dictionary) -> Dictionary:
 	)
 	v.add_child(thumb)
 
-	var cap := Label.new()
-	cap.text = "#%s  %s" % [post.get("id", "?"), str(post.get("rating", ""))]
-	cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	cap.clip_text = true
-	v.add_child(cap)
+	var caption := RichTextLabel.new()
+	caption.text = "#%s  %s" % [post.get("id", "?"), str(post.get("rating", ""))]
+	caption.fit_content = true
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.scroll_active = false
+	caption.scroll_following = false
+	caption.add_theme_stylebox_override("normal", empty_bg)
+	v.add_child(caption)
+
+	#if push_log_output == true:
+	#	format_output_prints(
+	#		"[color={color}][b]✓[/b][/color] Set {name} image as thumbnail.",
+	#		{ "color": "green", "name": post.get("id", "?") + "_" + str(post.get("rating", "")) },
+	#		{ "color": "forest_green", "name": post.get("id", "?") + "_" + str(post.get("rating", "")) })
+
 	return {"cell": panel, "thumb": thumb}
 
 
@@ -158,8 +215,15 @@ func _pump_preview_queue() -> void:
 	var job: Dictionary = preview_queue.pop_front()
 	image_http.set_meta("target", job["rect"])
 	image_http.set_meta("kind", "thumb")
-	var err := image_http.request(job["url"], PackedStringArray(["User-Agent: BooruGodot/1.0"]))
-	if err != OK:
+
+	if push_log_output == true:
+		format_output_prints(
+			"{icon}Requesting {url}{dots}",
+			{ "icon": "", "url": job["url"], "dots": "[wave]...[/wave]" },
+			{ "icon": " [roll][b][i] )[/i][/b][/roll]  ", "url": job["url"], "dots": "[bounce]...[/bounce]" })
+
+	var error := image_http.request(job["url"], PackedStringArray(["User-Agent: BooruGodot/1.0"]))
+	if error != OK:
 		fetching_preview = false
 		_pump_preview_queue()
 
@@ -188,21 +252,21 @@ func _image_to_texture(body: PackedByteArray) -> Texture2D:
 	if body.size() < 12:
 		return null
 	var img := Image.new()
-	var err := FAILED
+	var error := FAILED
 	# Detect format so Godot does not print "Not a PNG file" for JPEGs.
 	if body[0] == 0xFF and body[1] == 0xD8:
-		err = img.load_jpg_from_buffer(body)
+		error = img.load_jpg_from_buffer(body)
 	elif body[0] == 0x89 and body[1] == 0x50 and body[2] == 0x4E and body[3] == 0x47:
-		err = img.load_png_from_buffer(body)
+		error = img.load_png_from_buffer(body)
 	elif body[0] == 0x52 and body[1] == 0x49 and body[2] == 0x46 and body[3] == 0x46:
-		err = img.load_webp_from_buffer(body)
+		error = img.load_webp_from_buffer(body)
 	else:
-		err = img.load_jpg_from_buffer(body)
-		if err != OK:
-			err = img.load_webp_from_buffer(body)
-		if err != OK:
-			err = img.load_png_from_buffer(body)
-	if err != OK or img.is_empty():
+		error = img.load_jpg_from_buffer(body)
+		if error != OK:
+			error = img.load_webp_from_buffer(body)
+		if error != OK:
+			error = img.load_png_from_buffer(body)
+	if error != OK or img.is_empty():
 		return null
 	return ImageTexture.create_from_image(img)
 
@@ -216,9 +280,11 @@ func _open_preview(post: Dictionary) -> void:
 		str(post.get("tags", "")).left(400),
 	]
 	preview_dialog.popup_centered_ratio(0.85)
+
 	current_full_url = str(post.get("full", ""))
 	if current_full_url == "":
 		return
+
 	# Reuse image HTTP after current thumb finishes; insert full at front.
 	preview_queue.push_front({"url": current_full_url, "rect": preview_texture, "full": true})
 	# If idle, start immediately as full.
@@ -235,3 +301,55 @@ func _set_busy(busy: bool) -> void:
 	prev_button.disabled = busy or page == 0
 	next_button.disabled = busy
 	tags_edit.editable = not busy
+
+
+## Initializes the directory for images.
+## [param path] is the directory path to save and load images from.
+func _init_directory(path: String = "") -> void:
+	if not DirAccess.dir_exists_absolute(path):
+		DirAccess.make_dir_absolute(path)
+
+
+## Formats the string outputs for the Godot console and Logs' RichTextLabel.
+## The 2 array of args are used for separate functions: print_rich() and push_logs().
+## [param godot_console_args] is an array which string in the Godot console would format from i.e. %s will substituted with any values.
+## [param logst_text_args] is an array which string in the Logs would format from i.e. %s will be substituted with any values.
+func format_output_prints(string: String, godot_console_args: Dictionary, logs_text_args: Dictionary) -> void:
+	if godot_console_args.is_empty() or logs_text_args.is_empty():
+		print_rich(string)
+		push_logs(string)
+	else:
+		print_rich(string.format(godot_console_args))
+		push_logs(string.format(logs_text_args))
+
+
+## Pushes terminal outputs on Logs section.
+func push_logs(text: String) -> void:
+	if not Engine.is_editor_hint() or not OS.is_debug_build():
+		logs_text.text += text+"\n"
+
+
+#region Native Enum to String
+## Get the key String from a Dictionary.
+## [param dictionary] Is the Dictionary to get keys from.
+## [param value] Is the value of the key in this Dictionary.
+func find_key(dictionary: Dictionary, value: int) -> String:
+	for key in dictionary.keys():
+		if dictionary.get(key) == value:
+			return key
+	return ""
+
+
+## Get the enum from a native class as Dictionary.
+## [param cls] Is the native class where to get the enum from.
+## [param enum_name] Is the name of the enum from this native class.
+func get_native_enum_dict(cls: StringName, enum_name: StringName) -> Dictionary:
+	var result = {}
+	if not ClassDB.class_has_enum(cls, enum_name):
+		print("Class %s does not have %s" % [cls, enum_name])
+		return result
+	var keys = ClassDB.class_get_enum_constants(cls, enum_name)
+	for key in keys:
+		result.set(key, ClassDB.class_get_integer_constant(cls, key))
+	return result
+#endregion

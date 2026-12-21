@@ -25,7 +25,6 @@ config/icon="res://icon.svg"
 window/size/viewport_width=1280
 window/size/viewport_height=800
 window/subwindows/embed_subwindows=false
-window/stretch/mode="canvas_items"
 
 [editor]
 
