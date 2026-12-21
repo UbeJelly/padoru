@@ -1,97 +1,131 @@
-[gd_scene load_steps=2 format=3 uid="uid://booru_main"]
+[gd_scene format=3 uid="uid://ci2ebybqysksy"]
 
-[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Theme" uid="uid://bkc76s4gpp0nu" path="res://Resources/Main.tres" id="1_idj7w"]
+[ext_resource type="Script" uid="uid://pi0x21lwc35c" path="res://Scripts/Main.gd" id="1_r150o"]
+[ext_resource type="StyleBox" uid="uid://vefvaa0hsem2" path="res://Resources/EmptyBG.tres" id="3_kln2b"]
 
-[node name="Main" type="Control"]
+[node name="Main" type="Control" unique_id=1365218342]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("1_main")
+theme = ExtResource("1_idj7w")
+script = ExtResource("1_r150o")
 
-[node name="BG" type="ColorRect" parent="."]
+[node name="BG" type="ColorRect" parent="." unique_id=275081908]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.09, 0.09, 0.12, 1)
+color = Color(0.9411765, 0.9411765, 0.9411765, 1)
 
-[node name="Root" type="VBoxContainer" parent="."]
+[node name="Root" type="MarginContainer" parent="." unique_id=1329037059]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = 16.0
-offset_right = -16.0
-offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="Sections" type="VBoxContainer" parent="Root" unique_id=1060978547]
+layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Title" type="Label" parent="Root"]
+[node name="Title" type="HBoxContainer" parent="Root/Sections" unique_id=1503141498]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Root/Sections/Title" unique_id=418679857]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
-text = "Booru Browser"
+text = "padoru Booru Browser"
 
-[node name="Hint" type="Label" parent="Root"]
+[node name="Version" type="RichTextLabel" parent="Root/Sections/Title" unique_id=1271404046]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.7, 0.78, 1)
+size_flags_vertical = 8
+theme_override_constants/line_separation = 3
+theme_override_font_sizes/normal_font_size = 18
+theme_override_styles/normal = ExtResource("3_kln2b")
+bbcode_enabled = true
+text = "v0.1.0"
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+
+[node name="Tabs" type="TabContainer" parent="Root/Sections" unique_id=174277762]
+layout_mode = 2
+size_flags_vertical = 3
+current_tab = 0
+
+[node name="🔍 Browse" type="MarginContainer" parent="Root/Sections/Tabs" unique_id=1407398754]
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="Sections" type="VBoxContainer" parent="Root/Sections/Tabs/🔍 Browse" unique_id=7056066]
+layout_mode = 2
+
+[node name="Hint" type="Label" parent="Root/Sections/Tabs/🔍 Browse/Sections" unique_id=943024992]
+layout_mode = 2
 text = "Public JSON APIs only. Respect each site's ToS and rate limits. Default rating is safe."
 autowrap_mode = 3
 
-[node name="Toolbar" type="HBoxContainer" parent="Root"]
+[node name="Toolbar" type="HBoxContainer" parent="Root/Sections/Tabs/🔍 Browse/Sections" unique_id=64799069]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SiteOption" type="OptionButton" parent="Root/Toolbar"]
+[node name="SiteOption" type="OptionButton" parent="Root/Sections/Tabs/🔍 Browse/Sections/Toolbar" unique_id=1755293237]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 
-[node name="RatingOption" type="OptionButton" parent="Root/Toolbar"]
+[node name="RatingOption" type="OptionButton" parent="Root/Sections/Tabs/🔍 Browse/Sections/Toolbar" unique_id=1383741883]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 
-[node name="TagsEdit" type="LineEdit" parent="Root/Toolbar"]
+[node name="TagsEdit" type="LineEdit" parent="Root/Sections/Tabs/🔍 Browse/Sections/Toolbar" unique_id=992103103]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "tags (space-separated)"
 
-[node name="SearchButton" type="Button" parent="Root/Toolbar"]
+[node name="SearchButton" type="Button" parent="Root/Sections/Tabs/🔍 Browse/Sections/Toolbar" unique_id=2011694826]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Search"
 
-[node name="PrevButton" type="Button" parent="Root/Toolbar"]
+[node name="PrevButton" type="Button" parent="Root/Sections/Tabs/🔍 Browse/Sections/Toolbar" unique_id=1468443839]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Prev"
 
-[node name="PageLabel" type="Label" parent="Root/Toolbar"]
+[node name="PageLabel" type="Label" parent="Root/Sections/Tabs/🔍 Browse/Sections/Toolbar" unique_id=516478621]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Page 1"
 
-[node name="NextButton" type="Button" parent="Root/Toolbar"]
+[node name="NextButton" type="Button" parent="Root/Sections/Tabs/🔍 Browse/Sections/Toolbar" unique_id=58369453]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Next"
 
-[node name="StatusLabel" type="Label" parent="Root"]
+[node name="StatusLabel" type="Label" parent="Root/Sections/Tabs/🔍 Browse/Sections" unique_id=1577218080]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Ready"
 
-[node name="Scroll" type="ScrollContainer" parent="Root"]
+[node name="Scroll" type="ScrollContainer" parent="Root/Sections/Tabs/🔍 Browse/Sections" unique_id=371081007]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Grid" type="GridContainer" parent="Root/Scroll"]
+[node name="Grid" type="GridContainer" parent="Root/Sections/Tabs/🔍 Browse/Sections/Scroll" unique_id=670396661]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -99,38 +133,57 @@ theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
 columns = 6
 
-[node name="HTTPRequest" type="HTTPRequest" parent="."]
+[node name="📃 Logs" type="MarginContainer" parent="Root/Sections/Tabs" unique_id=1747534150]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 1
+
+[node name="LogsText" type="RichTextLabel" parent="Root/Sections/Tabs/📃 Logs" unique_id=934220965]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 2
+bbcode_enabled = true
+scroll_following = true
+threaded = true
+selection_enabled = true
+
+[node name="StatusBar" type="HBoxContainer" parent="Root/Sections" unique_id=1852850878]
+layout_mode = 2
+
+[node name="HTTPRequest" type="HTTPRequest" parent="." unique_id=169154124]
 unique_name_in_owner = true
 timeout = 25.0
 
-[node name="ImageHTTPRequest" type="HTTPRequest" parent="."]
+[node name="ImageHTTPRequest" type="HTTPRequest" parent="." unique_id=1023888700]
 unique_name_in_owner = true
 timeout = 25.0
 
-[node name="PreviewDialog" type="AcceptDialog" parent="."]
+[node name="PreviewDialog" type="AcceptDialog" parent="." unique_id=871324884]
 unique_name_in_owner = true
+oversampling_override = 1.0
 title = "Post"
+initial_position = 2
+size = Vector2i(640, 480)
 ok_button_text = "Close"
-size = Vector2i(900, 700)
 
-[node name="PreviewBox" type="VBoxContainer" parent="PreviewDialog"]
+[node name="PreviewBox" type="VBoxContainer" parent="PreviewDialog" unique_id=1570737586]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 8.0
-offset_top = 8.0
-offset_right = -8.0
-offset_bottom = -50.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -43.0
 
-[node name="PreviewTexture" type="TextureRect" parent="PreviewDialog/PreviewBox"]
+[node name="PreviewTexture" type="TextureRect" parent="PreviewDialog/PreviewBox" unique_id=1410293921]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 480)
+custom_minimum_size = Vector2(0, 320)
 layout_mode = 2
 size_flags_vertical = 3
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PreviewMeta" type="Label" parent="PreviewDialog/PreviewBox"]
+[node name="PreviewMeta" type="Label" parent="PreviewDialog/PreviewBox" unique_id=1490615391]
 unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3

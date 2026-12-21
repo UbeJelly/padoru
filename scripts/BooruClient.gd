@@ -1,7 +1,9 @@
 extends RefCounted
 class_name BooruClient
 
+
 enum Site { SAFEBOORU, GELBOORU, DANBOORU, RULE34 }
+
 
 static func site_name(site: Site) -> String:
 	match site:
@@ -15,11 +17,13 @@ static func site_name(site: Site) -> String:
 			return "Rule34"
 	return "Unknown"
 
+
 static func default_rating(site: Site) -> String:
 	# Prefer safe unless the user picks an explicit site.
 	if site == Site.RULE34:
 		return "explicit"
 	return "safe"
+
 
 static func build_url(site: Site, tags: String, page: int, limit: int, rating: String) -> String:
 	var tag_list := tags.strip_edges()
@@ -39,6 +43,7 @@ static func build_url(site: Site, tags: String, page: int, limit: int, rating: S
 		Site.RULE34:
 			return "https://api.rule34.xxx/index.php?page=dapi&s=post&q=index&json=1&limit=%d&pid=%d&tags=%s" % [limit, page, encoded]
 	return ""
+
 
 static func parse_posts(site: Site, body: PackedByteArray) -> Array:
 	var text := body.get_string_from_utf8()
@@ -62,6 +67,7 @@ static func parse_posts(site: Site, body: PackedByteArray) -> Array:
 		if post.get("preview", "") != "":
 			out.append(post)
 	return out
+
 
 static func normalize_post(site: Site, item: Dictionary) -> Dictionary:
 	var preview := ""

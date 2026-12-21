@@ -1,5 +1,6 @@
 extends Control
 
+
 const LIMIT := 24
 
 @onready var site_option: OptionButton = %SiteOption
@@ -24,6 +25,7 @@ var preview_queue: Array = []
 var fetching_preview := false
 var current_full_url := ""
 
+
 func _ready() -> void:
 	site_option.clear()
 	site_option.add_item("Safebooru (SFW)", BooruClient.Site.SAFEBOORU)
@@ -47,9 +49,11 @@ func _ready() -> void:
 	site_option.item_selected.connect(_on_site_changed)
 	http.request_completed.connect(_on_search_completed)
 	image_http.request_completed.connect(_on_image_completed)
+	preview_dialog.close_requested.connect(func(): preview_texture.texture = null)
 
 	_set_busy(false)
 	status_label.text = "Pick a site, enter tags, then Search."
+
 
 func _on_site_changed(idx: int) -> void:
 	var site: BooruClient.Site = site_option.get_item_id(idx) as BooruClient.Site
@@ -58,11 +62,14 @@ func _on_site_changed(idx: int) -> void:
 	elif site == BooruClient.Site.RULE34:
 		rating_option.select(2)
 
+
 func _current_site() -> BooruClient.Site:
 	return site_option.get_item_id(site_option.selected) as BooruClient.Site
 
+
 func _current_rating() -> String:
 	return rating_option.get_item_text(rating_option.selected)
+
 
 func _search(reset_page: bool) -> void:
 	if reset_page:
@@ -76,14 +83,17 @@ func _search(reset_page: bool) -> void:
 		_set_busy(false)
 		status_label.text = "Failed to start request (%s)." % err
 
+
 func _prev_page() -> void:
 	if page > 0:
 		page -= 1
 		_search(false)
 
+
 func _next_page() -> void:
 	page += 1
 	_search(false)
+
 
 func _on_search_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	_set_busy(false)
@@ -98,11 +108,13 @@ func _on_search_completed(result: int, response_code: int, _headers: PackedStrin
 	status_label.text = "Loaded %d posts." % last_posts.size()
 	_populate_grid(last_posts)
 
+
 func _clear_grid() -> void:
 	preview_queue.clear()
 	fetching_preview = false
 	for child in grid.get_children():
 		child.queue_free()
+
 
 func _populate_grid(posts: Array) -> void:
 	for post in posts:
@@ -110,6 +122,7 @@ func _populate_grid(posts: Array) -> void:
 		grid.add_child(built["cell"])
 		preview_queue.append({"url": post["preview"], "rect": built["thumb"]})
 	_pump_preview_queue()
+
 
 func _make_cell(post: Dictionary) -> Dictionary:
 	var panel := PanelContainer.new()
@@ -124,7 +137,7 @@ func _make_cell(post: Dictionary) -> Dictionary:
 	thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	thumb.mouse_filter = Control.MOUSE_FILTER_STOP
-	thumb.gui_input.connect(func(event):
+	thumb.gui_input.connect(func(event: InputEvent):
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			_open_preview(post)
 	)
@@ -137,6 +150,7 @@ func _make_cell(post: Dictionary) -> Dictionary:
 	v.add_child(cap)
 	return {"cell": panel, "thumb": thumb}
 
+
 func _pump_preview_queue() -> void:
 	if fetching_preview or preview_queue.is_empty():
 		return
@@ -148,6 +162,7 @@ func _pump_preview_queue() -> void:
 	if err != OK:
 		fetching_preview = false
 		_pump_preview_queue()
+
 
 func _on_image_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	var kind := str(image_http.get_meta("kind", "thumb"))
@@ -167,6 +182,7 @@ func _on_image_completed(result: int, response_code: int, _headers: PackedString
 			target.texture = tex
 	fetching_preview = false
 	_pump_preview_queue()
+
 
 func _image_to_texture(body: PackedByteArray) -> Texture2D:
 	if body.size() < 12:
@@ -190,6 +206,7 @@ func _image_to_texture(body: PackedByteArray) -> Texture2D:
 		return null
 	return ImageTexture.create_from_image(img)
 
+
 func _open_preview(post: Dictionary) -> void:
 	preview_meta.text = "%s  #%s  rating:%s\n%s\n%s" % [
 		post.get("site", ""),
@@ -198,7 +215,6 @@ func _open_preview(post: Dictionary) -> void:
 		post.get("full", ""),
 		str(post.get("tags", "")).left(400),
 	]
-	preview_texture.texture = null
 	preview_dialog.popup_centered_ratio(0.85)
 	current_full_url = str(post.get("full", ""))
 	if current_full_url == "":
@@ -212,6 +228,7 @@ func _open_preview(post: Dictionary) -> void:
 		image_http.set_meta("target", job.get("rect"))
 		image_http.set_meta("kind", "full" if job.get("full", false) else "thumb")
 		image_http.request(job["url"], PackedStringArray(["User-Agent: BooruGodot/1.0"]))
+
 
 func _set_busy(busy: bool) -> void:
 	search_button.disabled = busy
