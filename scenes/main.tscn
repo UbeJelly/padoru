@@ -74,6 +74,7 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "tags (space-separated)"
+caret_blink = true
 
 [node name="SearchButton" type="Button" parent="Root/Sections/Tabs/🔍 Browse/Sections/Toolbar" unique_id=2011694826]
 unique_name_in_owner = true
@@ -145,13 +146,14 @@ theme_override_font_sizes/font_size = 26
 text = "padoru Booru Browser"
 
 [node name="Version" type="RichTextLabel" parent="Title" unique_id=1271404046]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 8
 theme_override_constants/line_separation = 3
 theme_override_font_sizes/normal_font_size = 18
 theme_override_styles/normal = ExtResource("3_kln2b")
 bbcode_enabled = true
-text = "[url href=https://github.com/UbeJelly/padoru tooltip=Visit repository]v0.5.1[/url]"
+text = "[url href=\"https://github.com/UbeJelly/padoru\" tooltip=\"Visit repository\"]v0.5.4[/url]"
 fit_content = true
 scroll_active = false
 autowrap_mode = 0
@@ -164,7 +166,7 @@ timeout = 25.0
 unique_name_in_owner = true
 timeout = 25.0
 
-[node name="PreviewDialog" type="Window" parent="." unique_id=1490043992]
+[node name="PreviewWindow" type="Window" parent="." unique_id=1490043992]
 unique_name_in_owner = true
 oversampling_override = 1.0
 title = "Post"
@@ -173,14 +175,14 @@ size = Vector2i(1024, 720)
 visible = false
 always_on_top = true
 
-[node name="BG" type="Panel" parent="PreviewDialog" unique_id=1628659167]
+[node name="BG" type="Panel" parent="PreviewWindow" unique_id=1628659167]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="PreviewBox" type="VBoxContainer" parent="PreviewDialog" unique_id=1570737586]
+[node name="PreviewBox" type="VBoxContainer" parent="PreviewWindow" unique_id=1570737586]
 custom_minimum_size = Vector2(0, 480)
 anchors_preset = 15
 anchor_right = 1.0
@@ -192,7 +194,7 @@ offset_bottom = -43.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="PreviewTexture" type="TextureRect" parent="PreviewDialog/PreviewBox" unique_id=1410293921]
+[node name="PreviewTexture" type="TextureRect" parent="PreviewWindow/PreviewBox" unique_id=1410293921]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 320)
 layout_mode = 2
@@ -200,7 +202,7 @@ size_flags_vertical = 3
 expand_mode = 1
 stretch_mode = 5
 
-[node name="PreviewMeta" type="RichTextLabel" parent="PreviewDialog/PreviewBox" unique_id=1569180843]
+[node name="PreviewMeta" type="RichTextLabel" parent="PreviewWindow/PreviewBox" unique_id=1569180843]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_styles/normal = ExtResource("3_kln2b")
