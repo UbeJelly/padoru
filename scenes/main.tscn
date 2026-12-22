@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://ci2ebybqysksy"]
 
 [ext_resource type="Theme" uid="uid://bkc76s4gpp0nu" path="res://Resources/Themes/Main.tres" id="1_idj7w"]
-[ext_resource type="Script" uid="uid://pi0x21lwc35c" path="res://Scripts/Main.gd" id="1_r150o"]
+[ext_resource type="Script" uid="uid://pi0x21lwc35c" path="res://Scripts/Main.gd" id="2_kln2b"]
 [ext_resource type="StyleBox" uid="uid://vefvaa0hsem2" path="res://Resources/Themes/EmptyBG.tres" id="3_kln2b"]
 
 [node name="Main" type="Control" unique_id=1365218342]
@@ -12,7 +12,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_idj7w")
-script = ExtResource("1_r150o")
+script = ExtResource("2_kln2b")
 
 [node name="BG" type="ColorRect" parent="." unique_id=275081908]
 layout_mode = 1

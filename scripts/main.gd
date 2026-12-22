@@ -1,6 +1,6 @@
 extends Control
 
-
+@export var MAX_THUMBNAILS := Vector2i(10, 10) # For responsive layout of thumbnails
 @export var cache_path := OS.get_user_data_dir() + "/cache"
 @export var files_path := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS) + "/padoru"
 @export var push_log_output = true
@@ -304,7 +304,7 @@ func _set_busy(busy: bool) -> void:
 	next_button.disabled = busy
 	tags_edit.editable = not busy
 
-
+#region Project Setup
 ## Initializes the directory for images.
 ## [param path] is the directory path to save and load images from.
 func _init_directory(path: String = "") -> void:
@@ -316,9 +316,10 @@ func _on_window_resize() -> void:
 	if not tiles.get_children().is_empty():
 		for thumbnail in tiles.get_children():
 			thumbnail.custom_minimum_size = Vector2(
-			(scroll.size.x / 6) - 10, (scroll.size.y / 6) - 10)
+			(scroll.size.x / MAX_THUMBNAILS.x) - 10, (scroll.size.y / MAX_THUMBNAILS.y) - 10)
+#endregion
 
-
+#region Debug Logs
 ## Formats the string outputs for the Godot console and Logs' RichTextLabel.
 ## The 2 array of args are used for separate functions: print_rich() and push_logs().
 ## [param godot_console_args] is an array which string in the Godot console would format from i.e. %s will substituted with any values.
@@ -336,7 +337,7 @@ func format_output_prints(string: String, godot_console_args: Dictionary, logs_t
 func push_logs(text: String) -> void:
 	if not Engine.is_editor_hint() or not OS.is_debug_build():
 		logs_text.text += text+"\n"
-
+#endregion
 
 #region Native Enum to String
 ## Get the key String from a Dictionary.

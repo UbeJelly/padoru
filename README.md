@@ -16,7 +16,7 @@ Rating filter is applied as a `rating:` tag when the site supports it. Safebooru
 
 ## Run
 
-1. Install [Godot 4.3+](https://godotengine.org/download).
+1. Install [Godot 4.7+](https://godotengine.org/download).
 2. Clone this repo and open the folder as a Godot project.
 3. Press F5.
 
