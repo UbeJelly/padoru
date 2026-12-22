@@ -1,5 +1,6 @@
 extends Control
 
+
 @export var MAX_THUMBNAILS := Vector2i(10, 10) # For responsive layout of thumbnails
 @export var cache_path := OS.get_user_data_dir() + "/cache"
 @export var files_path := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS) + "/padoru"
@@ -123,11 +124,6 @@ func _next_page() -> void:
 func _on_search_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 	_set_busy(false)
 
-	if push_log_output == true:
-		format_output_prints(
-			"[color={color}][b]✓ _search() run successfully.[/b][/color]\n",
-			{ "color": "green" }, { "color": "forest_green" })
-
 	if result != HTTPRequest.RESULT_SUCCESS or response_code != 200:
 		status_label.text = "Request failed (%s / HTTP %s)." % [
 			find_key(get_native_enum_dict("HTTPRequest", "Result"), result), find_key(get_native_enum_dict("HTTPClient", "ResponseCode"), response_code)]
@@ -141,9 +137,20 @@ func _on_search_completed(result: int, response_code: int, _headers: PackedStrin
 
 	last_posts = BooruClient.parse_posts(_current_site(), body)
 	page_label.text = "Page %d" % (page + 1)
+
 	if last_posts.is_empty():
 		status_label.text = "No posts. Try different tags or another page."
+		if push_log_output == true:
+			format_output_prints(
+				"[color={color}][b]❌ _search() got no posts. Check valid tags available. Result: %s, Response code: %s[/b][/color]\n" % [
+				find_key(get_native_enum_dict("HTTPRequest", "Result"), result), find_key(get_native_enum_dict("HTTPClient", "ResponseCode"), response_code)],
+				{ "color": "red" }, { "color": "crimson" })
 		return
+	else:
+		if push_log_output == true:
+			format_output_prints("[color={color}][b]✓ _search() run successfully.[/b][/color]\n",
+			{ "color": "green" }, { "color": "forest_green" })
+
 	status_label.text = "Loaded %d posts." % last_posts.size()
 	_populate_grid(last_posts)
 
@@ -164,28 +171,25 @@ func _populate_grid(posts: Array) -> void:
 
 
 func _make_cell(post: Dictionary) -> Dictionary:
+	var center := Vector2(0.5, 0.5)
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(180, 220)
+	panel.pivot_offset_ratio = center
+	panel.mouse_entered.connect(_on_thumbnail_hovered.bind(panel))
+	panel.mouse_exited.connect(_on_thumbnail_unhover.bind(panel))
+
 	var v := VBoxContainer.new()
 	v.name = "Box"
+	v.mouse_filter = Control.MOUSE_FILTER_PASS
 	panel.add_child(v)
-
-	#print(JSON.stringify(post, "\t"))
-	#for i in preview_queue:
-	#	print(i)
-
-	## TODO: get name from post and save Resource as cached file with the same name
-	## Convert the label into a RichTextLabel node and add metadata to the tags
-	## i.e. colors, meta url, etc.
-
-	## TODO: Add a tooltip hint for its tags
 
 	var thumb := TextureRect.new()
 	thumb.name = "Thumb"
 	thumb.custom_minimum_size = Vector2(170, 170)
+	thumb.pivot_offset_ratio = center
 	thumb.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	thumb.mouse_filter = Control.MOUSE_FILTER_STOP
+	thumb.mouse_filter = Control.MOUSE_FILTER_PASS
 	thumb.gui_input.connect(func(event: InputEvent):
 		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			_open_preview(post)
@@ -196,18 +200,38 @@ func _make_cell(post: Dictionary) -> Dictionary:
 	caption.text = "#%s  %s" % [post.get("id", "?"), str(post.get("rating", ""))]
 	caption.fit_content = true
 	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.pivot_offset_ratio = center
+	caption.mouse_filter = Control.MOUSE_FILTER_PASS
 	caption.scroll_active = false
 	caption.scroll_following = false
 	caption.add_theme_stylebox_override("normal", empty_bg)
 	v.add_child(caption)
 
-	#if push_log_output == true:
-	#	format_output_prints(
-	#		"[color={color}][b]✓[/b][/color] Set {name} image as thumbnail.",
-	#		{ "color": "green", "name": post.get("id", "?") + "_" + str(post.get("rating", "")) },
-	#		{ "color": "forest_green", "name": post.get("id", "?") + "_" + str(post.get("rating", "")) })
+	return { "cell": panel, "thumb": thumb }
 
-	return {"cell": panel, "thumb": thumb}
+
+func _on_thumbnail_hovered(thumbnail: PanelContainer) -> void:
+	var title: RichTextLabel = thumbnail.get_node("Box").get_child(1)
+	var thumb: TextureRect = thumbnail.get_node("Box").get_child(0)
+
+	var tween_image_modulate: Tween = create_tween()
+	var tween_image_scale: Tween = create_tween()
+	var tween_title_position: Tween = create_tween()
+	tween_image_modulate.tween_property(thumb, "self_modulate", Color(1.125, 1.125, 1.125, 1.0), 0.15).set_ease(Tween.EASE_IN_OUT)
+	tween_image_scale.tween_property(thumb, "scale", Vector2(1.125, 1.125), 0.25).set_ease(Tween.EASE_IN)
+	tween_title_position.tween_property(title, "offset_bottom", 0, 0.15).set_ease(Tween.EASE_IN)
+
+
+func _on_thumbnail_unhover(thumbnail: PanelContainer) -> void:
+	var title: RichTextLabel = thumbnail.get_node("Box").get_child(1)
+	var thumb: TextureRect = thumbnail.get_node("Box").get_child(0)
+
+	var tween_image_modulate: Tween = create_tween()
+	var tween_image_scale: Tween = create_tween()
+	var tween_title_position: Tween = create_tween()
+	tween_image_modulate.tween_property(thumb, "self_modulate", Color(1.0, 1.0, 1.0, 1.0), 0.15).set_ease(Tween.EASE_OUT_IN)
+	tween_image_scale.tween_property(thumb, "scale", Vector2(1.0, 1.0), 0.25).set_ease(Tween.EASE_OUT)
+	tween_title_position.tween_property(title, "offset_bottom", 60, 0.15).set_ease(Tween.EASE_OUT)
 
 
 func _pump_preview_queue() -> void:
@@ -250,6 +274,7 @@ func _on_image_completed(result: int, response_code: int, _headers: PackedString
 	_pump_preview_queue()
 
 
+#region Misc
 func _image_to_texture(body: PackedByteArray) -> Texture2D:
 	if body.size() < 12:
 		return null
@@ -303,6 +328,7 @@ func _set_busy(busy: bool) -> void:
 	prev_button.disabled = busy or page == 0
 	next_button.disabled = busy
 	tags_edit.editable = not busy
+#endregion
 
 #region Project Setup
 ## Initializes the directory for images.
