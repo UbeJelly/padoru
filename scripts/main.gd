@@ -20,7 +20,7 @@ const LIMIT := 24
 @onready var scroll: ScrollContainer = %Scroll
 @onready var http: HTTPRequest = %HTTPRequest
 @onready var image_http: HTTPRequest = %ImageHTTPRequest
-@onready var preview_dialog: AcceptDialog = %PreviewDialog
+@onready var preview_dialog: Window = %PreviewDialog
 @onready var preview_texture: TextureRect = %PreviewTexture
 @onready var preview_meta: RichTextLabel = %PreviewMeta
 @onready var logs_text: RichTextLabel = %LogsText
@@ -67,7 +67,7 @@ func _ready() -> void:
 	tiles.resized.connect(_on_window_resize)
 	http.request_completed.connect(_on_search_completed)
 	image_http.request_completed.connect(_on_image_completed)
-	preview_dialog.close_requested.connect(func(): preview_texture.texture = null)
+	preview_dialog.close_requested.connect(func(): preview_dialog.hide())
 
 	_set_busy(false)
 	status_label.text = "Pick a site, enter tags, then Search."
@@ -130,7 +130,7 @@ func _on_search_completed(result: int, response_code: int, _headers: PackedStrin
 
 		if push_log_output == true:
 			format_output_prints(
-				"[color={color}][b]❌ _search() failed. Result: %s, Response code: %s[/b][/color]\n" % [
+				"\n[color={color}][b]❌ _search() failed. Result: %s, Response code: %s[/b][/color]\n" % [
 				find_key(get_native_enum_dict("HTTPRequest", "Result"), result), find_key(get_native_enum_dict("HTTPClient", "ResponseCode"), response_code)],
 				{ "color": "red" }, { "color": "crimson" })
 		return
@@ -142,13 +142,13 @@ func _on_search_completed(result: int, response_code: int, _headers: PackedStrin
 		status_label.text = "No posts. Try different tags or another page."
 		if push_log_output == true:
 			format_output_prints(
-				"[color={color}][b]❌ _search() got no posts. Check valid tags available. Result: %s, Response code: %s[/b][/color]\n" % [
+				"\n[color={color}][b]❌ _search() got no posts. Check valid tags available. Result: %s, Response code: %s[/b][/color]\n" % [
 				find_key(get_native_enum_dict("HTTPRequest", "Result"), result), find_key(get_native_enum_dict("HTTPClient", "ResponseCode"), response_code)],
 				{ "color": "red" }, { "color": "crimson" })
 		return
 	else:
 		if push_log_output == true:
-			format_output_prints("[color={color}][b]✓ _search() run successfully.[/b][/color]\n",
+			format_output_prints("\n[color={color}][b]✓ _search() run successfully.[/b][/color]\n",
 			{ "color": "green" }, { "color": "forest_green" })
 
 	status_label.text = "Loaded %d posts." % last_posts.size()
@@ -306,7 +306,7 @@ func _open_preview(post: Dictionary) -> void:
 		post.get("full", ""),
 		str(post.get("tags", "")).left(400),
 	]
-	preview_dialog.popup_centered_ratio(0.85)
+	preview_dialog.show()
 
 	current_full_url = str(post.get("full", ""))
 	if current_full_url == "":

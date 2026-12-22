@@ -245,6 +245,18 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jyamd"]
+bg_color = Color(0.941176, 0.941176, 0.941176, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.74978, 0.7497801, 0.74977976, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
 [sub_resource type="FontFile" id="19"]
 cache/0/variation_coordinates = {}
 cache/0/face_index = 0
@@ -715,6 +727,9 @@ MarginContainer/constants/margin_right = 10
 MarginContainer/constants/margin_top = 10
 Panel/styles/panel = SubResource("7")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_i6qph")
+PopupMenu/colors/font_color = Color(0, 0, 0, 1)
+PopupMenu/colors/font_hover_color = Color(0.9254902, 0.73333335, 0, 1)
+PopupMenu/styles/panel = SubResource("StyleBoxFlat_jyamd")
 PopupPanel/styles/panel = SubResource("StyleBoxFlat_n8h5g")
 RichTextLabel/colors/default_color = Color(0, 0, 0, 1)
 RichTextLabel/colors/font_color_selected = Color(1, 1, 1, 1)
@@ -744,3 +759,6 @@ TabContainer/styles/tab_unselected = SubResource("StyleBoxFlat_6nmsk")
 TooltipLabel/font_sizes/font_size = 12
 TooltipPanel/styles/panel = null
 VBoxContainer/constants/separation = 10
+Window/colors/title_color = Color(1, 1, 1, 1)
+Window/constants/close_h_offset = 32
+Window/styles/embedded_border = SubResource("StyleBoxFlat_hdqf4")

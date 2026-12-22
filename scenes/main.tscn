@@ -54,7 +54,6 @@ layout_mode = 2
 [node name="Hint" type="Label" parent="Root/Sections/Tabs/🔍 Browse/Sections" unique_id=943024992]
 layout_mode = 2
 text = "Public JSON APIs only. Respect each site's ToS and rate limits. Default rating is safe."
-autowrap_mode = 3
 
 [node name="Toolbar" type="HBoxContainer" parent="Root/Sections/Tabs/🔍 Browse/Sections" unique_id=64799069]
 layout_mode = 2
@@ -152,7 +151,7 @@ theme_override_constants/line_separation = 3
 theme_override_font_sizes/normal_font_size = 18
 theme_override_styles/normal = ExtResource("3_kln2b")
 bbcode_enabled = true
-text = "v0.4.1"
+text = "[url href=https://github.com/UbeJelly/padoru tooltip=Visit repository]v0.5.1[/url]"
 fit_content = true
 scroll_active = false
 autowrap_mode = 0
@@ -165,15 +164,24 @@ timeout = 25.0
 unique_name_in_owner = true
 timeout = 25.0
 
-[node name="PreviewDialog" type="AcceptDialog" parent="." unique_id=871324884]
+[node name="PreviewDialog" type="Window" parent="." unique_id=1490043992]
 unique_name_in_owner = true
 oversampling_override = 1.0
 title = "Post"
 initial_position = 2
-size = Vector2i(640, 480)
-ok_button_text = "Close"
+size = Vector2i(1024, 720)
+visible = false
+always_on_top = true
+
+[node name="BG" type="Panel" parent="PreviewDialog" unique_id=1628659167]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="PreviewBox" type="VBoxContainer" parent="PreviewDialog" unique_id=1570737586]
+custom_minimum_size = Vector2(0, 480)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -181,6 +189,8 @@ offset_left = 6.0
 offset_top = 6.0
 offset_right = -6.0
 offset_bottom = -43.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="PreviewTexture" type="TextureRect" parent="PreviewDialog/PreviewBox" unique_id=1410293921]
 unique_name_in_owner = true
