@@ -1,4 +1,9 @@
-# Booru Browser (Godot 4)
+<p align="center">
+    <img src="icon.png" width=256 height=256><br>
+    Safe or NSFW booru browser =w= 👍 ✨<br>
+</p>
+
+<h1>padoru</h1>
 
 Small Godot 4 desktop client that searches public booru JSON APIs and shows a thumbnail grid.
 

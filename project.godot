@@ -18,7 +18,12 @@ config/name="padoru"
 config/description="Simple Godot client that pulls posts from public booru APIs."
 run/main_scene="res://Scenes/Main.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
-config/icon="res://icon.svg"
+boot_splash/bg_color=Color(0.9411765, 0.9411765, 0.9411765, 1)
+boot_splash/show_image=false
+boot_splash/stretch_mode=0
+boot_splash/use_filter=false
+config/icon="uid://bm4jli12rk8q3"
+config/windows_native_icon="res://icon.ico"
 
 [display]
 
