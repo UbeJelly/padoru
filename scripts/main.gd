@@ -8,6 +8,10 @@ var config_sav: String = files_path+"/settings.json"
 var push_log_output := true
 var is_hovered_meta := false
 
+var settings_values := {
+	"push_log_output": push_log_output
+}
+
 const LIMIT := 24
 
 @onready var site_option: OptionButton = %SiteOption
@@ -50,7 +54,6 @@ var current_full_url := ""
 func _ready() -> void:
 	_init_directory(files_path)
 	_init_directory(cache_path)
-	_init_directory(config_sav)
 
 	logs_text.install_effect(bounce_fx)
 	logs_text.install_effect(roll_fx)
@@ -97,6 +100,9 @@ func _ready() -> void:
 
 	_set_tabs()
 
+	settings_values = load_settings(config_sav)
+	save_settings(settings_values)
+
 
 func _process(_delta: float) -> void:
 	if is_hovered_meta == true:
@@ -112,6 +118,33 @@ func _process(_delta: float) -> void:
 		metadata_tooltip.position.y = clampf(metadata_tooltip.position.y, 0.0, size.y + tooltip_offset.y - metadata_tooltip.size.y)
 
 
+## Saves a Dictionary of settings values into a file.
+## [param save_data] are settings values to save.
+func save_settings(save_data: Dictionary) -> void:
+	var file := FileAccess.open(config_sav, FileAccess.WRITE)
+	var json_text = JSON.stringify(save_data, "\t")
+	if file:
+		file.store_string(json_text)
+		file.close()
+
+
+## Loads a save file of settings values.
+## [param save_file] is the path of the file to load the settings values from.
+func load_settings(save_file: String) -> Dictionary:
+	var data := {}
+	if FileAccess.file_exists(save_file):
+		var file = FileAccess.open(save_file, FileAccess.READ)
+		if file:
+			var json_text = file.get_as_text()
+			if not JSON.parse_string(json_text) == settings_values:
+				save_settings(settings_values)
+			else:
+				data = JSON.parse_string(json_text)
+			file.close()
+	return data
+
+
+#region Data Request
 func _on_site_changed(idx: int) -> void:
 	var site: BooruClient.Site = site_option.get_item_id(idx) as BooruClient.Site
 	if site == BooruClient.Site.SAFEBOORU:
@@ -370,7 +403,7 @@ func _on_image_completed(result: int, response_code: int, _headers: PackedString
 			target.texture = texture
 	fetching_preview = false
 	_pump_preview_queue()
-
+#endregion
 
 #region Misc
 func _image_to_texture(body: PackedByteArray) -> Texture2D:
@@ -525,6 +558,8 @@ func _on_setting_toggled(toggled_on: bool, source: BaseButton) -> void:
 	match source.name:
 		"LogsToggle":
 			push_log_output = toggled_on
+			settings_values["push_log_output"] = push_log_output
+			save_settings(settings_values)
 
 #endregion
 #endregion
