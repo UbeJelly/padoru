@@ -4,6 +4,18 @@
 [ext_resource type="Script" uid="uid://pi0x21lwc35c" path="res://Scripts/Main.gd" id="2_kln2b"]
 [ext_resource type="StyleBox" uid="uid://vefvaa0hsem2" path="res://Resources/Themes/EmptyBG.tres" id="3_kln2b"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kln2b"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.9411765, 0.9411765, 0.9411765, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7490196, 0.7490196, 0.7490196, 1)
+
 [node name="Main" type="Control" unique_id=1365218342]
 layout_mode = 3
 anchors_preset = 15
@@ -35,78 +47,81 @@ theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 
-[node name="Sections" type="VBoxContainer" parent="Root" unique_id=1060978547]
+[node name="Div" type="VBoxContainer" parent="Root" unique_id=1060978547]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Tabs" type="TabContainer" parent="Root/Sections" unique_id=174277762]
+[node name="Sections" type="TabContainer" parent="Root/Div" unique_id=174277762 groups=["Tabs"]]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 current_tab = 0
+clip_tabs = false
 
-[node name="🔍 Browse" type="MarginContainer" parent="Root/Sections/Tabs" unique_id=1407398754]
+[node name="🔍 Browse" type="MarginContainer" parent="Root/Div/Sections" unique_id=1407398754]
 layout_mode = 2
 metadata/_tab_index = 0
+metadata/tooltip_text = "Browse booru posts from different sources"
 
-[node name="Sections" type="VBoxContainer" parent="Root/Sections/Tabs/🔍 Browse" unique_id=7056066]
+[node name="Sections" type="VBoxContainer" parent="Root/Div/Sections/🔍 Browse" unique_id=7056066]
 layout_mode = 2
 
-[node name="Hint" type="Label" parent="Root/Sections/Tabs/🔍 Browse/Sections" unique_id=943024992]
+[node name="Hint" type="Label" parent="Root/Div/Sections/🔍 Browse/Sections" unique_id=943024992]
 layout_mode = 2
 text = "Public JSON APIs only. Respect each site's ToS and rate limits. Default rating is safe."
 
-[node name="Toolbar" type="HBoxContainer" parent="Root/Sections/Tabs/🔍 Browse/Sections" unique_id=64799069]
+[node name="Toolbar" type="HBoxContainer" parent="Root/Div/Sections/🔍 Browse/Sections" unique_id=64799069]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SiteOption" type="OptionButton" parent="Root/Sections/Tabs/🔍 Browse/Sections/Toolbar" unique_id=1755293237]
+[node name="SiteOption" type="OptionButton" parent="Root/Div/Sections/🔍 Browse/Sections/Toolbar" unique_id=1755293237]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 
-[node name="RatingOption" type="OptionButton" parent="Root/Sections/Tabs/🔍 Browse/Sections/Toolbar" unique_id=1383741883]
+[node name="RatingOption" type="OptionButton" parent="Root/Div/Sections/🔍 Browse/Sections/Toolbar" unique_id=1383741883]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 
-[node name="TagsEdit" type="LineEdit" parent="Root/Sections/Tabs/🔍 Browse/Sections/Toolbar" unique_id=992103103]
+[node name="TagsEdit" type="LineEdit" parent="Root/Div/Sections/🔍 Browse/Sections/Toolbar" unique_id=992103103]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "tags (space-separated)"
 caret_blink = true
 
-[node name="SearchButton" type="Button" parent="Root/Sections/Tabs/🔍 Browse/Sections/Toolbar" unique_id=2011694826]
+[node name="SearchButton" type="Button" parent="Root/Div/Sections/🔍 Browse/Sections/Toolbar" unique_id=2011694826]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Search"
 
-[node name="PrevButton" type="Button" parent="Root/Sections/Tabs/🔍 Browse/Sections/Toolbar" unique_id=1468443839]
+[node name="PrevButton" type="Button" parent="Root/Div/Sections/🔍 Browse/Sections/Toolbar" unique_id=1468443839]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Prev"
 
-[node name="PageLabel" type="Label" parent="Root/Sections/Tabs/🔍 Browse/Sections/Toolbar" unique_id=516478621]
+[node name="PageLabel" type="Label" parent="Root/Div/Sections/🔍 Browse/Sections/Toolbar" unique_id=516478621]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Page 1"
 
-[node name="NextButton" type="Button" parent="Root/Sections/Tabs/🔍 Browse/Sections/Toolbar" unique_id=58369453]
+[node name="NextButton" type="Button" parent="Root/Div/Sections/🔍 Browse/Sections/Toolbar" unique_id=58369453]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Next"
 
-[node name="StatusLabel" type="Label" parent="Root/Sections/Tabs/🔍 Browse/Sections" unique_id=1577218080]
+[node name="StatusLabel" type="Label" parent="Root/Div/Sections/🔍 Browse/Sections" unique_id=1577218080]
 unique_name_in_owner = true
 layout_mode = 2
 text = "Ready"
 
-[node name="Scroll" type="ScrollContainer" parent="Root/Sections/Tabs/🔍 Browse/Sections" unique_id=371081007]
+[node name="Scroll" type="ScrollContainer" parent="Root/Div/Sections/🔍 Browse/Sections" unique_id=371081007]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Tiles" type="HFlowContainer" parent="Root/Sections/Tabs/🔍 Browse/Sections/Scroll" unique_id=1037470016]
+[node name="Tiles" type="HFlowContainer" parent="Root/Div/Sections/🔍 Browse/Sections/Scroll" unique_id=1037470016]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
@@ -114,12 +129,13 @@ theme_override_constants/h_separation = 10
 theme_override_constants/v_separation = 10
 alignment = 1
 
-[node name="📃 Logs" type="MarginContainer" parent="Root/Sections/Tabs" unique_id=1747534150]
+[node name="📃 Logs" type="MarginContainer" parent="Root/Div/Sections" unique_id=1747534150]
 visible = false
 layout_mode = 2
 metadata/_tab_index = 1
+metadata/tooltip_text = "Keep track of background processes"
 
-[node name="LogsText" type="RichTextLabel" parent="Root/Sections/Tabs/📃 Logs" unique_id=934220965]
+[node name="LogsText" type="RichTextLabel" parent="Root/Div/Sections/📃 Logs" unique_id=934220965]
 unique_name_in_owner = true
 layout_mode = 2
 focus_mode = 2
@@ -128,7 +144,7 @@ scroll_following = true
 threaded = true
 selection_enabled = true
 
-[node name="StatusBar" type="HBoxContainer" parent="Root/Sections" unique_id=1852850878]
+[node name="StatusBar" type="HBoxContainer" parent="Root/Div" unique_id=1852850878]
 layout_mode = 2
 
 [node name="Title" type="HBoxContainer" parent="." unique_id=1503141498]
@@ -153,7 +169,7 @@ theme_override_constants/line_separation = 3
 theme_override_font_sizes/normal_font_size = 18
 theme_override_styles/normal = ExtResource("3_kln2b")
 bbcode_enabled = true
-text = "[url href=\"https://github.com/UbeJelly/padoru\" tooltip=\"Visit repository\"]v0.5.4[/url]"
+text = "[url href=\"https://github.com/UbeJelly/padoru\" tooltip=\"Visit repository\"]v0.6.0[/url]"
 fit_content = true
 scroll_active = false
 autowrap_mode = 0
@@ -208,3 +224,21 @@ layout_mode = 2
 theme_override_styles/normal = ExtResource("3_kln2b")
 bbcode_enabled = true
 fit_content = true
+
+[node name="Tooltip" type="RichTextLabel" parent="." unique_id=1069264795]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_right = 192.0
+offset_bottom = 36.0
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 12
+theme_override_font_sizes/bold_font_size = 12
+theme_override_font_sizes/bold_italics_font_size = 12
+theme_override_font_sizes/italics_font_size = 12
+theme_override_font_sizes/mono_font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_kln2b")
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+threaded = true

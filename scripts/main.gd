@@ -4,7 +4,8 @@ extends Control
 @export var MAX_THUMBNAILS := Vector2i(10, 10) # For responsive layout of thumbnails
 @export var cache_path := OS.get_user_data_dir() + "/cache"
 @export var files_path := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS) + "/padoru"
-@export var push_log_output = true
+@export var push_log_output := true
+var is_hovered_meta := false
 
 const LIMIT := 24
 
@@ -23,8 +24,12 @@ const LIMIT := 24
 @onready var preview_window: Window = %PreviewWindow
 @onready var preview_texture: TextureRect = %PreviewTexture
 @onready var preview_meta: RichTextLabel = %PreviewMeta
+
 @onready var logs_text: RichTextLabel = %LogsText
 @onready var version: RichTextLabel = %Version
+@onready var tooltip: RichTextLabel = %Tooltip
+@onready var sections: TabContainer = %Sections
+@onready var tabs: Array = get_tree().get_nodes_in_group("Tabs")
 
 var page := 0
 var last_posts: Array = []
@@ -69,11 +74,30 @@ func _ready() -> void:
 	http.request_completed.connect(_on_search_completed)
 	image_http.request_completed.connect(_on_image_completed)
 	preview_window.close_requested.connect(func(): preview_window.hide())
-	version.meta_clicked.connect(func(meta): OS.shell_open(meta))
-	logs_text.meta_clicked.connect(func(meta): OS.shell_open(meta))
+
+	version.meta_clicked.connect(func(meta: Variant): OS.shell_open(meta))
+	logs_text.meta_clicked.connect(func(meta: Variant): OS.shell_open(meta))
+	logs_text.meta_hover_started.connect(func(meta: Variant): _on_meta_hover_entered(meta, logs_text))
+	logs_text.meta_hover_ended.connect(func(meta: Variant): _on_meta_hover_exited(meta))
+	logs_text.child_entered_tree.connect(func(popup: PopupPanel): _remove_default_tooltip(popup, logs_text))
+	version.meta_hover_started.connect(func(meta: Variant): _on_meta_hover_entered(meta, version))
+	version.meta_hover_ended.connect(func(meta: Variant): _on_meta_hover_exited(meta))
+	version.child_entered_tree.connect(func(popup: PopupPanel): _remove_default_tooltip(popup, version))
+	sections.tab_hovered.connect(func(tab): _on_tab_hovered(tab, sections))
 
 	_set_busy(false)
 	status_label.text = "Pick a site, enter tags, then Search."
+
+	_set_tabs()
+
+
+func _process(_delta: float) -> void:
+	if is_hovered_meta == true:
+		var mouse_position: Vector2 = get_global_mouse_position()
+		var tooltip_offset := Vector2(16, 12)
+		tooltip.position = mouse_position + tooltip_offset
+		tooltip.position.x = clampf(tooltip.position.x, 0.0, size.x - tooltip_offset.x - tooltip.size.x)
+		tooltip.position.y = clampf(tooltip.position.y, 0.0, size.y + tooltip_offset.y - tooltip.size.y)
 
 
 func _on_site_changed(idx: int) -> void:
@@ -366,6 +390,82 @@ func _on_window_resize() -> void:
 		for thumbnail in tiles.get_children():
 			thumbnail.custom_minimum_size = Vector2(
 			(scroll.size.x / MAX_THUMBNAILS.x) - 10, (scroll.size.y / MAX_THUMBNAILS.y) - 10)
+
+
+## Sets TabContainer's tab buttons' cursor
+func _set_tabs() -> void:
+	for tab: TabContainer in tabs:
+		var tabbar: TabBar = tab.get_tab_bar()
+		tabbar.mouse_default_cursor_shape = Control.CursorShape.CURSOR_POINTING_HAND
+		tabbar.mouse_exited.connect(_on_tab_unhovered)
+		tabbar.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+
+		for i in tab.get_child_count():
+			tab.set_tab_metadata(i, tab.get_child(i).get_meta("tooltip_text"))
+
+
+func _on_tab_hovered(tab: int, source: TabContainer) -> void:
+	if not Engine.is_editor_hint() or not OS.is_debug_build():
+		is_hovered_meta = true
+		tooltip.size = Vector2.ZERO
+		tooltip.show()
+
+		tooltip.scale = Vector2.ZERO
+		var tween: Tween = create_tween()
+		tween.tween_property(tooltip, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BOUNCE)
+
+		tooltip.text = source.get_tab_metadata(tab)
+
+
+func _on_tab_unhovered() -> void:
+	if not Engine.is_editor_hint() or not OS.is_debug_build():
+		is_hovered_meta = false
+
+		var tween: Tween = create_tween()
+		tween.tween_property(tooltip, "scale", Vector2.ZERO, 0.15).set_trans(Tween.TRANS_BOUNCE)
+		await tween.finished
+
+		tooltip.hide()
+		tooltip.text = ""
+		tooltip.size = Vector2.ZERO
+		tooltip.position = Vector2(0, -32)
+
+
+## Reusable signal callable for any RichTextLabel with metadata.
+## [param meta] is any object which will be executed by OS.shell_open().
+## [param source] is the node which has this meta.
+func _on_meta_hover_entered(_meta: Variant, source: RichTextLabel) -> void:
+	is_hovered_meta = true
+	tooltip.size = Vector2.ZERO
+	tooltip.show()
+
+	tooltip.scale = Vector2.ZERO
+	var tween: Tween = create_tween()
+	tween.tween_property(tooltip, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BOUNCE)
+
+	tooltip.text = source.get_tooltip(source.get_local_mouse_position())
+
+
+## The reverse of _on_meta_hover_entered() where it detects mouse exit.
+## [param meta] is any object which will be executed by OS.shell_open().
+## [param source] is the node which has this meta.
+func _on_meta_hover_exited(_meta: Variant) -> void:
+	is_hovered_meta = false
+
+	var tween: Tween = create_tween()
+	tween.tween_property(tooltip, "scale", Vector2.ZERO, 0.15).set_trans(Tween.TRANS_BOUNCE)
+	await tween.loop_finished
+
+	tooltip.hide()
+	tooltip.text = ""
+	tooltip.size = Vector2.ZERO
+	tooltip.position = Vector2(0, -32)
+
+
+func _remove_default_tooltip(node: Node, source: Node) -> void:
+	# Remove default tooltip to display custom tooltip only
+	if node is PopupPanel and not source == null:
+		node.queue_free()
 #endregion
 
 #region Debug Logs

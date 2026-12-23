@@ -33,6 +33,10 @@ window/per_pixel_transparency/allowed=true
 naming/scene_name_casing=1
 naming/script_name_casing=1
 
+[global_group]
+
+Tabs="Any TabContainers that has multiple active tabs to navigate into."
+
 [rendering]
 
 renderer/rendering_method="gl_compatibility"
