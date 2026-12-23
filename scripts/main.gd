@@ -96,12 +96,13 @@ func _process(_delta: float) -> void:
 	if is_hovered_meta == true:
 		var mouse_position: Vector2 = get_global_mouse_position()
 		var tooltip_offset := Vector2(16, 12)
+		var right_margin := 60 # Margin/limits from right
 		tooltip.position = mouse_position + tooltip_offset
 		tooltip.position.x = clampf(tooltip.position.x, 0.0, size.x - tooltip_offset.x - tooltip.size.x)
 		tooltip.position.y = clampf(tooltip.position.y, 0.0, size.y + tooltip_offset.y - tooltip.size.y)
 
 		metadata_tooltip.position = mouse_position + tooltip_offset
-		metadata_tooltip.position.x = clampf(metadata_tooltip.position.x, 0.0, size.x - tooltip_offset.x - metadata_tooltip.size.x)
+		metadata_tooltip.position.x = clampf(metadata_tooltip.position.x, 0.0, size.x - tooltip_offset.x - metadata_tooltip.size.x - right_margin)
 		metadata_tooltip.position.y = clampf(metadata_tooltip.position.y, 0.0, size.y + tooltip_offset.y - metadata_tooltip.size.y)
 
 
@@ -222,7 +223,8 @@ func _make_cell(post: Dictionary) -> Dictionary:
 	panel.mouse_entered.connect(_on_thumbnail_hovered.bind(panel))
 	panel.mouse_exited.connect(_on_thumbnail_unhover.bind(panel))
 
-	var metadata_tooltip_text := """[b]Tags:[/b] {tags}
+	var meta_source_text: String = post["source"] if not post["source"].is_empty() else "No sources found."
+	var metadata_tooltip_text: String = """[b]Tags:[/b] {tags}
 
 	[b]id:[/b] {id}
 	[b]rating:[/b] {rating}
@@ -231,7 +233,7 @@ func _make_cell(post: Dictionary) -> Dictionary:
 		"tags": post["tags"],
 		"id": post["id"],
 		"rating": post["rating"],
-		"source": post["source"],
+		"source": meta_source_text,
 	})
 
 	panel.set_meta("metadata_tooltip", metadata_tooltip_text)
@@ -271,6 +273,10 @@ func _make_cell(post: Dictionary) -> Dictionary:
 
 
 func _on_thumbnail_hovered(thumbnail: PanelContainer) -> void:
+	is_hovered_meta = true
+	metadata_tooltip.size = Vector2.ZERO
+	metadata_tooltip.scale = Vector2.ZERO
+
 	var title: RichTextLabel = thumbnail.get_node("Box").get_child(1)
 	var thumb: TextureRect = thumbnail.get_node("Box").get_child(0)
 
@@ -281,9 +287,6 @@ func _on_thumbnail_hovered(thumbnail: PanelContainer) -> void:
 	tween_image_scale.tween_property(thumb, "scale", Vector2(1.125, 1.125), 0.25).set_ease(Tween.EASE_IN)
 	tween_title_position.tween_property(title, "offset_bottom", 0, 0.15).set_ease(Tween.EASE_IN)
 
-	is_hovered_meta = true
-	metadata_tooltip.size = Vector2.ZERO
-	metadata_tooltip.scale = Vector2.ZERO
 	metadata_tooltip.show()
 
 	var tooltip_tween: Tween = create_tween()
@@ -304,13 +307,13 @@ func _on_thumbnail_unhover(thumbnail: PanelContainer) -> void:
 	tween_title_position.tween_property(title, "offset_bottom", 60, 0.15).set_ease(Tween.EASE_OUT)
 
 	is_hovered_meta = false
+	metadata_tooltip.text = ""
 
 	var tooltip_tween: Tween = create_tween()
 	tooltip_tween.tween_property(metadata_tooltip, "scale", Vector2.ZERO, 0.15).set_trans(Tween.TRANS_BOUNCE)
 	await tooltip_tween.loop_finished
 
 	metadata_tooltip.hide()
-	metadata_tooltip.text = ""
 	metadata_tooltip.size = Vector2.ZERO
 	metadata_tooltip.position = Vector2(0, -32)
 
@@ -493,14 +496,15 @@ func _on_meta_hover_entered(_meta: Variant, source: RichTextLabel) -> void:
 ## [param source] is the node which has this meta.
 func _on_meta_hover_exited(_meta: Variant) -> void:
 	is_hovered_meta = false
+	tooltip.text = ""
 
 	var tween: Tween = create_tween()
 	tween.tween_property(tooltip, "scale", Vector2.ZERO, 0.15).set_trans(Tween.TRANS_BOUNCE)
 	await tween.loop_finished
 
 	tooltip.hide()
-	tooltip.text = ""
 	tooltip.size = Vector2.ZERO
+	tooltip.scale = Vector2.ZERO
 	tooltip.position = Vector2(0, -32)
 
 
