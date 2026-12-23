@@ -169,7 +169,7 @@ theme_override_constants/line_separation = 3
 theme_override_font_sizes/normal_font_size = 18
 theme_override_styles/normal = ExtResource("3_kln2b")
 bbcode_enabled = true
-text = "[url href=\"https://github.com/UbeJelly/padoru\" tooltip=\"Visit repository\"]v0.6.0[/url]"
+text = "[url href=\"https://github.com/UbeJelly/padoru\" tooltip=\"Visit repository\"]v0.7.0[/url]"
 fit_content = true
 scroll_active = false
 autowrap_mode = 0
@@ -241,4 +241,18 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_kln2b")
 fit_content = true
 scroll_active = false
 autowrap_mode = 0
+threaded = true
+
+[node name="MetadataTooltip" type="RichTextLabel" parent="." unique_id=179758768]
+unique_name_in_owner = true
+visible = false
+custom_maximum_size = Vector2(320, -1)
+layout_mode = 0
+offset_right = 284.0
+offset_bottom = 417.0
+mouse_filter = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_kln2b")
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
 threaded = true

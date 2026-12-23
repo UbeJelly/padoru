@@ -28,6 +28,7 @@ const LIMIT := 24
 @onready var logs_text: RichTextLabel = %LogsText
 @onready var version: RichTextLabel = %Version
 @onready var tooltip: RichTextLabel = %Tooltip
+@onready var metadata_tooltip: RichTextLabel = %MetadataTooltip
 @onready var sections: TabContainer = %Sections
 @onready var tabs: Array = get_tree().get_nodes_in_group("Tabs")
 
@@ -98,6 +99,10 @@ func _process(_delta: float) -> void:
 		tooltip.position = mouse_position + tooltip_offset
 		tooltip.position.x = clampf(tooltip.position.x, 0.0, size.x - tooltip_offset.x - tooltip.size.x)
 		tooltip.position.y = clampf(tooltip.position.y, 0.0, size.y + tooltip_offset.y - tooltip.size.y)
+
+		metadata_tooltip.position = mouse_position + tooltip_offset
+		metadata_tooltip.position.x = clampf(metadata_tooltip.position.x, 0.0, size.x - tooltip_offset.x - metadata_tooltip.size.x)
+		metadata_tooltip.position.y = clampf(metadata_tooltip.position.y, 0.0, size.y + tooltip_offset.y - metadata_tooltip.size.y)
 
 
 func _on_site_changed(idx: int) -> void:
@@ -217,6 +222,22 @@ func _make_cell(post: Dictionary) -> Dictionary:
 	panel.mouse_entered.connect(_on_thumbnail_hovered.bind(panel))
 	panel.mouse_exited.connect(_on_thumbnail_unhover.bind(panel))
 
+	var metadata_tooltip_text := """[b]Tags:[/b] {tags}
+
+	[b]id:[/b] {id}
+	[b]rating:[/b] {rating}
+
+	[b]source:[/b] {source}""".format({
+		"tags": post["tags"],
+		"id": post["id"],
+		"rating": post["rating"],
+		"source": post["source"],
+	})
+
+	panel.set_meta("metadata_tooltip", metadata_tooltip_text)
+
+	print("THIS POST: ", JSON.stringify(post, "\t"))
+
 	var v := VBoxContainer.new()
 	v.name = "Box"
 	v.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -260,6 +281,16 @@ func _on_thumbnail_hovered(thumbnail: PanelContainer) -> void:
 	tween_image_scale.tween_property(thumb, "scale", Vector2(1.125, 1.125), 0.25).set_ease(Tween.EASE_IN)
 	tween_title_position.tween_property(title, "offset_bottom", 0, 0.15).set_ease(Tween.EASE_IN)
 
+	is_hovered_meta = true
+	metadata_tooltip.size = Vector2.ZERO
+	metadata_tooltip.scale = Vector2.ZERO
+	metadata_tooltip.show()
+
+	var tooltip_tween: Tween = create_tween()
+	tooltip_tween.tween_property(metadata_tooltip, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BOUNCE)
+
+	metadata_tooltip.text = thumbnail.get_meta("metadata_tooltip", "")
+
 
 func _on_thumbnail_unhover(thumbnail: PanelContainer) -> void:
 	var title: RichTextLabel = thumbnail.get_node("Box").get_child(1)
@@ -271,6 +302,17 @@ func _on_thumbnail_unhover(thumbnail: PanelContainer) -> void:
 	tween_image_modulate.tween_property(thumb, "self_modulate", Color(1.0, 1.0, 1.0, 1.0), 0.15).set_ease(Tween.EASE_OUT_IN)
 	tween_image_scale.tween_property(thumb, "scale", Vector2(1.0, 1.0), 0.25).set_ease(Tween.EASE_OUT)
 	tween_title_position.tween_property(title, "offset_bottom", 60, 0.15).set_ease(Tween.EASE_OUT)
+
+	is_hovered_meta = false
+
+	var tooltip_tween: Tween = create_tween()
+	tooltip_tween.tween_property(metadata_tooltip, "scale", Vector2.ZERO, 0.15).set_trans(Tween.TRANS_BOUNCE)
+	await tooltip_tween.loop_finished
+
+	metadata_tooltip.hide()
+	metadata_tooltip.text = ""
+	metadata_tooltip.size = Vector2.ZERO
+	metadata_tooltip.position = Vector2(0, -32)
 
 
 func _pump_preview_queue() -> void:
@@ -391,7 +433,7 @@ func _on_window_resize() -> void:
 			thumbnail.custom_minimum_size = Vector2(
 			(scroll.size.x / MAX_THUMBNAILS.x) - 10, (scroll.size.y / MAX_THUMBNAILS.y) - 10)
 
-
+#region Custom Tooltip
 ## Sets TabContainer's tab buttons' cursor
 func _set_tabs() -> void:
 	for tab: TabContainer in tabs:
@@ -466,6 +508,7 @@ func _remove_default_tooltip(node: Node, source: Node) -> void:
 	# Remove default tooltip to display custom tooltip only
 	if node is PopupPanel and not source == null:
 		node.queue_free()
+#endregion
 #endregion
 
 #region Debug Logs

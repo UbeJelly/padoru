@@ -2,8 +2,9 @@
 
 Small Godot 4 desktop client that searches public booru JSON APIs and shows a thumbnail grid.
 
-![browse preview](.github/preview_0.png)
-![popup preview](.github/preview_1.png)
+![browse posts preview](.github/preview_0.png)
+![popup window preview](.github/preview_1.png)
+![background logs preview](.github/preview_2.png)
 
 ## Sites
 
