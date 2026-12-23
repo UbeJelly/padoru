@@ -144,6 +144,71 @@ scroll_following = true
 threaded = true
 selection_enabled = true
 
+[node name="⚙️ Settings" type="MarginContainer" parent="Root/Div/Sections" unique_id=1457258127]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 2
+metadata/tooltip_text = "Change parameters for functionality"
+
+[node name="Options" type="VBoxContainer" parent="Root/Div/Sections/⚙️ Settings" unique_id=954860350]
+layout_mode = 2
+
+[node name="Logging" type="PanelContainer" parent="Root/Div/Sections/⚙️ Settings/Options" unique_id=1995951943]
+layout_mode = 2
+
+[node name="Div" type="VBoxContainer" parent="Root/Div/Sections/⚙️ Settings/Options/Logging" unique_id=1280325072]
+layout_mode = 2
+
+[node name="Title" type="HBoxContainer" parent="Root/Div/Sections/⚙️ Settings/Options/Logging/Div" unique_id=1908780390]
+layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="Main" type="RichTextLabel" parent="Root/Div/Sections/⚙️ Settings/Options/Logging/Div/Title" unique_id=1479463373]
+custom_minimum_size = Vector2(300, 0)
+clip_contents = false
+layout_mode = 2
+theme_override_styles/normal = ExtResource("3_kln2b")
+bbcode_enabled = true
+text = "[font embolden=0.75 size=26][color=royal_blue]Log process[/color][/font]"
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="Sub" type="RichTextLabel" parent="Root/Div/Sections/⚙️ Settings/Options/Logging/Div/Title" unique_id=752233276]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = ExtResource("3_kln2b")
+bbcode_enabled = true
+text = "[font size=20][color=web_gray]Settings that keep logs of certain background events and user inputs.[/color][/font]"
+fit_content = true
+scroll_active = false
+vertical_alignment = 1
+
+[node name="OutputLogs" type="HBoxContainer" parent="Root/Div/Sections/⚙️ Settings/Options/Logging/Div" unique_id=1504683645]
+layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="LogsToggle" type="CheckButton" parent="Root/Div/Sections/⚙️ Settings/Options/Logging/Div/OutputLogs" unique_id=1688268783]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+button_pressed = true
+text = "Output logs"
+alignment = 1
+
+[node name="Info" type="RichTextLabel" parent="Root/Div/Sections/⚙️ Settings/Options/Logging/Div/OutputLogs" unique_id=1420188891]
+clip_contents = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = ExtResource("3_kln2b")
+bbcode_enabled = true
+text = "Prints log outputs on [font embolden=0.75][color=purple]Logs[/color][/font] section. Useful for keeping track of information in the background."
+fit_content = true
+scroll_active = false
+
 [node name="StatusBar" type="HBoxContainer" parent="Root/Div" unique_id=1852850878]
 layout_mode = 2
 
@@ -169,7 +234,7 @@ theme_override_constants/line_separation = 3
 theme_override_font_sizes/normal_font_size = 18
 theme_override_styles/normal = ExtResource("3_kln2b")
 bbcode_enabled = true
-text = "[url href=\"https://github.com/UbeJelly/padoru\" tooltip=\"Visit repository\"]v0.8.0[/url]"
+text = "[url href=\"https://github.com/UbeJelly/padoru\" tooltip=\"Visit repository\"]v0.9.0[/url]"
 fit_content = true
 scroll_active = false
 autowrap_mode = 0

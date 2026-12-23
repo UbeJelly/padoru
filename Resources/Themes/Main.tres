@@ -1,5 +1,8 @@
 [gd_resource type="Theme" format=3 uid="uid://bkc76s4gpp0nu"]
 
+[ext_resource type="Texture2D" uid="uid://cdurbjmqekjdi" path="res://Assets/Textures/toggle_on.svg" id="1_uw0va"]
+[ext_resource type="Texture2D" uid="uid://0o73gq0bpu0j" path="res://Assets/Textures/toggle_off.svg" id="2_ajr5p"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hdqf4"]
 bg_color = Color(0.7058824, 0.32941177, 0.9411765, 1)
 corner_radius_top_left = 2
@@ -700,8 +703,8 @@ CheckButton/colors/font_hover_color = Color(0, 0, 0, 1)
 CheckButton/colors/font_hover_pressed_color = Color(0, 0, 0, 1)
 CheckButton/colors/font_outline_color = Color(0, 0, 0, 1)
 CheckButton/colors/font_pressed_color = Color(0, 0, 0, 1)
-CheckButton/icons/checked = null
-CheckButton/icons/unchecked = null
+CheckButton/icons/checked = ExtResource("1_uw0va")
+CheckButton/icons/unchecked = ExtResource("2_ajr5p")
 CheckButton/styles/hover = SubResource("StyleBoxFlat_pnecf")
 CheckButton/styles/hover_pressed = SubResource("StyleBoxFlat_pnecf")
 CheckButton/styles/normal = SubResource("StyleBoxFlat_ejgke")

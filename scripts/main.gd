@@ -1,10 +1,11 @@
 extends Control
 
 
-@export var MAX_THUMBNAILS := Vector2i(10, 10) # For responsive layout of thumbnails
-@export var cache_path := OS.get_user_data_dir() + "/cache"
-@export var files_path := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS) + "/padoru"
-@export var push_log_output := true
+@export var MAX_THUMBNAILS := Vector2i(10, 10) ## For responsive layout of thumbnails
+var cache_path: String = OS.get_user_data_dir() + "/cache"
+var files_path: String = OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS) + "/padoru"
+var config_sav: String = files_path+"/settings.json"
+var push_log_output := true
 var is_hovered_meta := false
 
 const LIMIT := 24
@@ -32,6 +33,8 @@ const LIMIT := 24
 @onready var sections: TabContainer = %Sections
 @onready var tabs: Array = get_tree().get_nodes_in_group("Tabs")
 
+@onready var logs_toggle: CheckButton = %LogsToggle
+
 var page := 0
 var last_posts: Array = []
 var pending_textures: Dictionary = {} # HTTPRequest id -> TextureRect
@@ -47,6 +50,7 @@ var current_full_url := ""
 func _ready() -> void:
 	_init_directory(files_path)
 	_init_directory(cache_path)
+	_init_directory(config_sav)
 
 	logs_text.install_effect(bounce_fx)
 	logs_text.install_effect(roll_fx)
@@ -85,6 +89,8 @@ func _ready() -> void:
 	version.meta_hover_ended.connect(func(meta: Variant): _on_meta_hover_exited(meta))
 	version.child_entered_tree.connect(func(popup: PopupPanel): _remove_default_tooltip(popup, version))
 	sections.tab_hovered.connect(func(tab): _on_tab_hovered(tab, sections))
+
+	logs_toggle.toggled.connect(func(toggled_on: bool): _on_setting_toggled(toggled_on, logs_toggle))
 
 	_set_busy(false)
 	status_label.text = "Pick a site, enter tags, then Search."
@@ -512,6 +518,14 @@ func _remove_default_tooltip(node: Node, source: Node) -> void:
 	# Remove default tooltip to display custom tooltip only
 	if node is PopupPanel and not source == null:
 		node.queue_free()
+#endregion
+
+#region User Settings
+func _on_setting_toggled(toggled_on: bool, source: BaseButton) -> void:
+	match source.name:
+		"LogsToggle":
+			push_log_output = toggled_on
+
 #endregion
 #endregion
 
