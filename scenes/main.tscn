@@ -167,6 +167,7 @@ theme_override_constants/separation = 30
 custom_minimum_size = Vector2(300, 0)
 clip_contents = false
 layout_mode = 2
+size_flags_horizontal = 0
 theme_override_styles/normal = ExtResource("3_kln2b")
 bbcode_enabled = true
 text = "[font embolden=0.75 size=26][color=royal_blue]Log process[/color][/font]"
@@ -209,32 +210,125 @@ text = "Prints log outputs on [font embolden=0.75][color=purple]Logs[/color][/fo
 fit_content = true
 scroll_active = false
 
+[node name="Animation" type="PanelContainer" parent="Root/Div/Sections/⚙️ Settings/Options" unique_id=2073601753]
+layout_mode = 2
+
+[node name="Div" type="VBoxContainer" parent="Root/Div/Sections/⚙️ Settings/Options/Animation" unique_id=1954374385]
+layout_mode = 2
+
+[node name="Title" type="HBoxContainer" parent="Root/Div/Sections/⚙️ Settings/Options/Animation/Div" unique_id=113031552]
+layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="Main" type="RichTextLabel" parent="Root/Div/Sections/⚙️ Settings/Options/Animation/Div/Title" unique_id=1405662711]
+custom_minimum_size = Vector2(300, 0)
+clip_contents = false
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_styles/normal = ExtResource("3_kln2b")
+bbcode_enabled = true
+text = "[font embolden=0.75 size=26][color=royal_blue]Animations[/color][/font]"
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="Sub" type="RichTextLabel" parent="Root/Div/Sections/⚙️ Settings/Options/Animation/Div/Title" unique_id=71122849]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = ExtResource("3_kln2b")
+bbcode_enabled = true
+text = "[font size=20][color=web_gray]Settings that toggle animations like thumbnail hover effects and help hints.[/color][/font]"
+fit_content = true
+scroll_active = false
+vertical_alignment = 1
+
+[node name="EnableAnimations" type="HBoxContainer" parent="Root/Div/Sections/⚙️ Settings/Options/Animation/Div" unique_id=453591321]
+layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="AnimationToggle" type="CheckButton" parent="Root/Div/Sections/⚙️ Settings/Options/Animation/Div/EnableAnimations" unique_id=490500044]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+button_pressed = true
+text = "Enable animations"
+alignment = 1
+
+[node name="Info" type="RichTextLabel" parent="Root/Div/Sections/⚙️ Settings/Options/Animation/Div/EnableAnimations" unique_id=1646097782]
+clip_contents = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = ExtResource("3_kln2b")
+bbcode_enabled = true
+text = "Enable animations on [font embolden=0.75][color=purple]Browse[/color][/font] thumbnails, [font embolden=0.75][color=purple]Logs[/color][/font] texts, and more."
+fit_content = true
+scroll_active = false
+
+[node name="ReducedMotions" type="HBoxContainer" parent="Root/Div/Sections/⚙️ Settings/Options/Animation/Div" unique_id=237253784]
+layout_mode = 2
+theme_override_constants/separation = 30
+
+[node name="ReducedMotionsToggle" type="CheckButton" parent="Root/Div/Sections/⚙️ Settings/Options/Animation/Div/ReducedMotions" unique_id=829028979]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "Follow reduced motions"
+alignment = 1
+
+[node name="Info" type="RichTextLabel" parent="Root/Div/Sections/⚙️ Settings/Options/Animation/Div/ReducedMotions" unique_id=1196691565]
+unique_name_in_owner = true
+clip_contents = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = ExtResource("3_kln2b")
+bbcode_enabled = true
+text = "Follows system's [color=purple][url underline=hover tooltip='Reduces or disables animations that may cause discomfort for users.
+This feature helps individuals with vestibular motion disorders or those who prefer less movement on their screens.']prefers-reduced-motions[/url][/color] setting. Overrides [color=dim_gray]Enable animations[/color] setting."
+fit_content = true
+scroll_active = false
+
 [node name="StatusBar" type="HBoxContainer" parent="Root/Div" unique_id=1852850878]
 layout_mode = 2
 
-[node name="Title" type="HBoxContainer" parent="." unique_id=1503141498]
+[node name="TitleVersion" type="MarginContainer" parent="." unique_id=1876157464]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -353.0
+offset_left = -361.0
 offset_bottom = 36.0
 grow_horizontal = 0
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 0
 
-[node name="Title" type="Label" parent="Title" unique_id=418679857]
+[node name="Texts" type="HBoxContainer" parent="TitleVersion" unique_id=1503141498]
 layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+
+[node name="Title" type="Label" parent="TitleVersion/Texts" unique_id=418679857]
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_colors/font_color = Color(0.627451, 0.1254902, 0.9411765, 1)
 theme_override_font_sizes/font_size = 26
 text = "padoru Booru Browser"
 
-[node name="Version" type="RichTextLabel" parent="Title" unique_id=1271404046]
+[node name="Version" type="RichTextLabel" parent="TitleVersion/Texts" unique_id=1271404046]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 4
 size_flags_vertical = 8
 theme_override_constants/line_separation = 3
 theme_override_font_sizes/normal_font_size = 18
 theme_override_styles/normal = ExtResource("3_kln2b")
 bbcode_enabled = true
-text = "[url href=\"https://github.com/UbeJelly/padoru\" tooltip=\"Visit repository\"]v0.10.1[/url]"
+text = "[color=purple][url href=\"https://github.com/UbeJelly/padoru\" tooltip=\"Visit repository\"]v0.11.3[/url][/color]"
 fit_content = true
 scroll_active = false
 autowrap_mode = 0

@@ -6,10 +6,14 @@ var cache_path: String = OS.get_user_data_dir() + "/cache"
 var files_path: String = OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS) + "/padoru"
 var config_sav: String = files_path+"/settings.json"
 var push_log_output := true
+var allow_animation := true
+var sync_no_motions := true
 var is_hovered_meta := false
 
 var settings_values := {
-	"push_log_output": push_log_output
+	"push_log_output": push_log_output,
+	"allow_animation": allow_animation,
+	"sync_no_motions": sync_no_motions
 }
 
 const LIMIT := 24
@@ -38,6 +42,9 @@ const LIMIT := 24
 @onready var tabs: Array = get_tree().get_nodes_in_group("Tabs")
 
 @onready var logs_toggle: CheckButton = %LogsToggle
+@onready var animation_toggle: CheckButton = %AnimationToggle
+@onready var reduced_motions_toggle: CheckButton = %ReducedMotionsToggle
+@onready var reduced_motions_info: RichTextLabel = %Info
 
 var page := 0
 var last_posts: Array = []
@@ -54,9 +61,6 @@ var current_full_url := ""
 func _ready() -> void:
 	_init_directory(files_path)
 	_init_directory(cache_path)
-
-	logs_text.install_effect(bounce_fx)
-	logs_text.install_effect(roll_fx)
 
 	site_option.clear()
 	site_option.add_item("Safebooru (SFW)", BooruClient.Site.SAFEBOORU)
@@ -94,14 +98,18 @@ func _ready() -> void:
 	sections.tab_hovered.connect(func(tab): _on_tab_hovered(tab, sections))
 
 	logs_toggle.toggled.connect(func(toggled_on: bool): _on_setting_toggled(toggled_on, logs_toggle))
+	animation_toggle.toggled.connect(func(toggled_on: bool): _on_setting_toggled(toggled_on, animation_toggle))
+	reduced_motions_toggle.toggled.connect(func(toggled_on: bool): _on_setting_toggled(toggled_on, reduced_motions_toggle))
+
+	reduced_motions_info.meta_hover_started.connect(func(meta: Variant): _on_meta_hover_entered(meta, reduced_motions_info))
+	reduced_motions_info.meta_hover_ended.connect(func(meta: Variant): _on_meta_hover_exited(meta))
+	reduced_motions_info.child_entered_tree.connect(func(popup: PopupPanel): _remove_default_tooltip(popup, reduced_motions_info))
 
 	_set_busy(false)
 	status_label.text = "Pick a site, enter tags, then Search."
 
 	_set_tabs()
-
-	settings_values = load_settings(config_sav)
-	save_settings(settings_values)
+	_init_settings()
 
 
 func _process(_delta: float) -> void:
@@ -116,6 +124,55 @@ func _process(_delta: float) -> void:
 		metadata_tooltip.position = mouse_position + tooltip_offset
 		metadata_tooltip.position.x = clampf(metadata_tooltip.position.x, 0.0, size.x - tooltip_offset.x - metadata_tooltip.size.x - right_margin)
 		metadata_tooltip.position.y = clampf(metadata_tooltip.position.y, 0.0, size.y + tooltip_offset.y - metadata_tooltip.size.y)
+
+
+#region App Settings
+func _init_settings() -> void:
+	logs_text.install_effect(bounce_fx)
+	logs_text.install_effect(roll_fx)
+
+	if DisplayServer.accessibility_should_reduce_animation() == 1:
+		sync_no_motions = true
+		settings_values["sync_no_motions"] = sync_no_motions
+	else:
+		sync_no_motions = false
+		settings_values["sync_no_motions"] = sync_no_motions
+	reduced_motions_toggle.button_pressed = sync_no_motions
+
+	save_settings(settings_values)
+	settings_values = load_settings(config_sav)
+
+	if sync_no_motions == true:
+		settings_values["allow_animation"] = false
+	else:
+		settings_values["allow_animation"] = allow_animation
+
+	save_settings(settings_values)
+	settings_values = load_settings(config_sav)
+
+	push_log_output = settings_values["push_log_output"]
+	logs_toggle.button_pressed = push_log_output
+
+	save_settings(settings_values)
+	settings_values = load_settings(config_sav)
+
+	allow_animation = settings_values["allow_animation"]
+	animation_toggle.shortcut_feedback = settings_values["allow_animation"]
+	animation_toggle.shortcut_in_tooltip = settings_values["allow_animation"]
+	animation_toggle.button_pressed = settings_values["allow_animation"]
+	bounce_fx._set("animated", settings_values["allow_animation"])
+	roll_fx._set("animated", settings_values["allow_animation"])
+
+	if settings_values["allow_animation"] == true:
+		animation_toggle.button_mask = 1
+		animation_toggle.focus_mode = Control.FOCUS_ALL
+		animation_toggle.mouse_filter = Control.MOUSE_FILTER_STOP
+		animation_toggle.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	else:
+		animation_toggle.button_mask = 0
+		animation_toggle.focus_mode = Control.FOCUS_NONE
+		animation_toggle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		animation_toggle.mouse_default_cursor_shape = Control.CURSOR_ARROW
 
 
 ## Saves a Dictionary of settings values into a file.
@@ -142,7 +199,7 @@ func load_settings(save_file: String) -> Dictionary:
 				data = JSON.parse_string(json_text)
 			file.close()
 	return data
-
+#endregion
 
 #region Data Request
 func _on_site_changed(idx: int) -> void:
@@ -319,17 +376,25 @@ func _on_thumbnail_hovered(thumbnail: PanelContainer) -> void:
 	var title: RichTextLabel = thumbnail.get_node("Box").get_child(1)
 	var thumb: TextureRect = thumbnail.get_node("Box").get_child(0)
 
-	var tween_image_modulate: Tween = create_tween()
-	var tween_image_scale: Tween = create_tween()
-	var tween_title_position: Tween = create_tween()
-	tween_image_modulate.tween_property(thumb, "self_modulate", Color(1.125, 1.125, 1.125, 1.0), 0.15).set_ease(Tween.EASE_IN_OUT)
-	tween_image_scale.tween_property(thumb, "scale", Vector2(1.125, 1.125), 0.25).set_ease(Tween.EASE_IN)
-	tween_title_position.tween_property(title, "offset_bottom", 0, 0.15).set_ease(Tween.EASE_IN)
+	if allow_animation == true:
+		var tween_image_modulate: Tween = create_tween()
+		var tween_image_scale: Tween = create_tween()
+		var tween_title_position: Tween = create_tween()
+		tween_image_modulate.tween_property(thumb, "self_modulate", Color(1.125, 1.125, 1.125, 1.0), 0.15).set_ease(Tween.EASE_IN_OUT)
+		tween_image_scale.tween_property(thumb, "scale", Vector2(1.125, 1.125), 0.25).set_ease(Tween.EASE_IN)
+		tween_title_position.tween_property(title, "offset_bottom", 0, 0.15).set_ease(Tween.EASE_IN)
+	else:
+		thumb.self_modulate = Color(1.125, 1.125, 1.125, 1.0)
+		thumb.scale = Vector2(1.125, 1.125)
+		title.offset_bottom = 0
 
 	metadata_tooltip.show()
 
-	var tooltip_tween: Tween = create_tween()
-	tooltip_tween.tween_property(metadata_tooltip, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BOUNCE)
+	if allow_animation == true:
+		var tooltip_tween: Tween = create_tween()
+		tooltip_tween.tween_property(metadata_tooltip, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BOUNCE)
+	else:
+		metadata_tooltip.scale = Vector2.ONE
 
 	metadata_tooltip.text = thumbnail.get_meta("metadata_tooltip", "")
 
@@ -338,19 +403,27 @@ func _on_thumbnail_unhover(thumbnail: PanelContainer) -> void:
 	var title: RichTextLabel = thumbnail.get_node("Box").get_child(1)
 	var thumb: TextureRect = thumbnail.get_node("Box").get_child(0)
 
-	var tween_image_modulate: Tween = create_tween()
-	var tween_image_scale: Tween = create_tween()
-	var tween_title_position: Tween = create_tween()
-	tween_image_modulate.tween_property(thumb, "self_modulate", Color(1.0, 1.0, 1.0, 1.0), 0.15).set_ease(Tween.EASE_OUT_IN)
-	tween_image_scale.tween_property(thumb, "scale", Vector2(1.0, 1.0), 0.25).set_ease(Tween.EASE_OUT)
-	tween_title_position.tween_property(title, "offset_bottom", 60, 0.15).set_ease(Tween.EASE_OUT)
+	if allow_animation == true:
+		var tween_image_modulate: Tween = create_tween()
+		var tween_image_scale: Tween = create_tween()
+		var tween_title_position: Tween = create_tween()
+		tween_image_modulate.tween_property(thumb, "self_modulate", Color(1.0, 1.0, 1.0, 1.0), 0.15).set_ease(Tween.EASE_OUT_IN)
+		tween_image_scale.tween_property(thumb, "scale", Vector2(1.0, 1.0), 0.25).set_ease(Tween.EASE_OUT)
+		tween_title_position.tween_property(title, "offset_bottom", 60, 0.15).set_ease(Tween.EASE_OUT)
+	else:
+		thumb.self_modulate = Color(1.0, 1.0, 1.0, 1.0)
+		thumb.scale = Vector2(1.0, 1.0)
+		title.offset_bottom = 60
 
 	is_hovered_meta = false
 	metadata_tooltip.text = ""
 
-	var tooltip_tween: Tween = create_tween()
-	tooltip_tween.tween_property(metadata_tooltip, "scale", Vector2.ZERO, 0.15).set_trans(Tween.TRANS_BOUNCE)
-	await tooltip_tween.loop_finished
+	if allow_animation == true:
+		var tooltip_tween: Tween = create_tween()
+		tooltip_tween.tween_property(metadata_tooltip, "scale", Vector2.ZERO, 0.15).set_trans(Tween.TRANS_BOUNCE)
+		await tooltip_tween.loop_finished
+	else:
+		metadata_tooltip.scale = Vector2.ZERO
 
 	metadata_tooltip.hide()
 	metadata_tooltip.size = Vector2.ZERO
@@ -559,6 +632,13 @@ func _on_setting_toggled(toggled_on: bool, source: BaseButton) -> void:
 		"LogsToggle":
 			push_log_output = toggled_on
 			settings_values["push_log_output"] = push_log_output
+			save_settings(settings_values)
+
+		"AnimationToggle":
+			allow_animation = toggled_on
+			settings_values["allow_animation"] = allow_animation
+			bounce_fx._set("animated", allow_animation)
+			roll_fx._set("animated", allow_animation)
 			save_settings(settings_values)
 
 #endregion
