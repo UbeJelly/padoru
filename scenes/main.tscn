@@ -328,7 +328,7 @@ theme_override_constants/line_separation = 3
 theme_override_font_sizes/normal_font_size = 18
 theme_override_styles/normal = ExtResource("3_kln2b")
 bbcode_enabled = true
-text = "[color=purple][url href=\"https://github.com/UbeJelly/padoru\" tooltip=\"Visit repository\"]v0.11.3[/url][/color]"
+text = "[color=purple][url href=\"https://github.com/UbeJelly/padoru\" tooltip=\"Visit repository\"]v0.11.5[/url][/color]"
 fit_content = true
 scroll_active = false
 autowrap_mode = 0

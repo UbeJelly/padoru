@@ -562,30 +562,34 @@ func _set_tabs() -> void:
 
 
 func _on_tab_hovered(tab: int, source: TabContainer) -> void:
-	if not Engine.is_editor_hint() or not OS.is_debug_build():
-		is_hovered_meta = true
-		tooltip.size = Vector2.ZERO
-		tooltip.show()
+	is_hovered_meta = true
+	tooltip.size = Vector2.ZERO
+	tooltip.show()
 
+	if allow_animation == true:
 		tooltip.scale = Vector2.ZERO
 		var tween: Tween = create_tween()
 		tween.tween_property(tooltip, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BOUNCE)
+	else:
+		tooltip.scale = Vector2.ONE
 
-		tooltip.text = source.get_tab_metadata(tab)
+	tooltip.text = source.get_tab_metadata(tab)
 
 
 func _on_tab_unhovered() -> void:
-	if not Engine.is_editor_hint() or not OS.is_debug_build():
-		is_hovered_meta = false
+	is_hovered_meta = false
 
+	if allow_animation == true:
 		var tween: Tween = create_tween()
 		tween.tween_property(tooltip, "scale", Vector2.ZERO, 0.15).set_trans(Tween.TRANS_BOUNCE)
 		await tween.finished
+	else:
+		tooltip.scale = Vector2.ZERO
 
-		tooltip.hide()
-		tooltip.text = ""
-		tooltip.size = Vector2.ZERO
-		tooltip.position = Vector2(0, -32)
+	tooltip.hide()
+	tooltip.text = ""
+	tooltip.size = Vector2.ZERO
+	tooltip.position = Vector2(0, -32)
 
 
 ## Reusable signal callable for any RichTextLabel with metadata.
